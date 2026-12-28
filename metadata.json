@@ -1,0 +1,6 @@
+{
+  "name": "Frames",
+  "description": "Personal cinema video player with editorial design, MKV & FFmpeg playback, subtitles, equalizer, playlists, and Picture-in-Picture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
