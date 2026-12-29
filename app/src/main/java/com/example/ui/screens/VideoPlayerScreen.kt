@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -81,8 +82,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -199,6 +202,7 @@ fun VideoPlayerScreen(
     val focusRequester = remember { FocusRequester() }
 
     var controlsVisible by remember { mutableStateOf(true) }
+    var hudInteractionTick by remember { mutableIntStateOf(0) }
     var showTracksSheet by remember { mutableStateOf(false) }
     var showSpeedSheet by remember { mutableStateOf(false) }
     var showEqSheet by remember { mutableStateOf(false) }
@@ -237,7 +241,7 @@ fun VideoPlayerScreen(
         runCatching { focusRequester.requestFocus() }
     }
 
-    LaunchedEffect(controlsVisible, engine.isPlaying, isScrubbing, anySheetOpen) {
+    LaunchedEffect(controlsVisible, engine.isPlaying, isScrubbing, anySheetOpen, hudInteractionTick) {
         if (controlsVisible && engine.isPlaying && !isScrubbing && !anySheetOpen && engine.errorInfo == null) {
             delay(4000L)
             controlsVisible = false
@@ -312,6 +316,8 @@ fun VideoPlayerScreen(
                     PlayerView(ctx).apply {
                         useController = false
                         setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                        isClickable = false
+                        isFocusable = false
                         layoutParams = FrameLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -370,35 +376,46 @@ fun VideoPlayerScreen(
             // - Horizontal drag: swipe-to-seek with live time & thumbnail preview
             // - Vertical drag (left/right): brightness / volume (allows boost badge when > 100%)
             if (!session.controlsLocked && engine.errorInfo == null) {
-                val latestDuration = totalDuration
-                val latestPos = engine.positionMs
-                val latestSpeed = engine.playbackSpeed
+                val skipSecondsState by rememberUpdatedState(skipSeconds)
+                val totalDurationState by rememberUpdatedState(totalDuration)
+                val positionMsState by rememberUpdatedState(engine.positionMs)
+                val playbackSpeedState by rememberUpdatedState(engine.playbackSpeed)
+                val volumeBoostState by rememberUpdatedState(eqState.volumeBoostPercent)
+                val onSeekByState by rememberUpdatedState(onSeekBy)
+                val onSeekToState by rememberUpdatedState(onSeekTo)
+                val onTemporarySpeedState by rememberUpdatedState(onTemporarySpeed)
+                val onScrubPreviewState by rememberUpdatedState(onScrubPreview)
+                val onClearScrubPreviewState by rememberUpdatedState(onClearScrubPreview)
+
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxSize()
-                        .pointerInput(skipSeconds, latestDuration, latestPos, latestSpeed) {
+                        .pointerInput(Unit) {
                             detectTapGestures(
                                 onTap = {
                                     if (!isHoldSpeedActive) {
                                         controlsVisible = !controlsVisible
+                                        hudInteractionTick++
                                     }
                                 },
                                 onDoubleTap = { offset ->
+                                    val skipMs = skipSecondsState * 1000L
                                     if (offset.x < size.width / 2f) {
-                                        onSeekBy(-(skipSeconds * 1000L))
+                                        onSeekByState(-skipMs)
                                         seekFeedbackLeft = true
-                                        seekFeedbackText = "-${skipSeconds}s"
+                                        seekFeedbackText = "-${skipSecondsState}s"
                                     } else {
-                                        onSeekBy(skipSeconds * 1000L)
+                                        onSeekByState(skipMs)
                                         seekFeedbackLeft = false
-                                        seekFeedbackText = "+${skipSeconds}s"
+                                        seekFeedbackText = "+${skipSecondsState}s"
                                     }
+                                    hudInteractionTick++
                                 },
                                 onLongPress = {
                                     if (!isSwipeSeeking && !isHoldSpeedActive) {
-                                        speedBeforeHold = engine.playbackSpeed
+                                        speedBeforeHold = playbackSpeedState
                                         isHoldSpeedActive = true
-                                        onTemporarySpeed(2.0f)
+                                        onTemporarySpeedState(2.0f)
                                     }
                                 },
                             )
@@ -413,14 +430,14 @@ fun VideoPlayerScreen(
                                     if (allUp) {
                                         if (isHoldSpeedActive) {
                                             isHoldSpeedActive = false
-                                            onTemporarySpeed(speedBeforeHold)
+                                            onTemporarySpeedState(speedBeforeHold)
                                         }
                                         break
                                     }
                                 }
                             }
                         }
-                        .pointerInput(latestDuration) {
+                        .pointerInput(Unit) {
                             val touchSlop = viewConfiguration.touchSlop
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -430,16 +447,16 @@ fun VideoPlayerScreen(
                                 var totalDy = 0f
                                 var dragMode = 0 // 0=undecided, 1=horizontal seek, 2=vertical bright/vol
                                 val startOnLeft = startX < size.width / 2f
-                                val basePosMs = engine.positionMs
+                                val basePosMs = positionMsState
 
                                 while (true) {
                                     val event = awaitPointerEvent()
                                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                     if (!change.pressed) {
                                         if (dragMode == 1 && isSwipeSeeking) {
-                                            onSeekTo(swipeSeekTargetMs)
+                                            onSeekToState(swipeSeekTargetMs)
                                             isSwipeSeeking = false
-                                            onClearScrubPreview()
+                                            onClearScrubPreviewState()
                                         } else if (dragMode == 2) {
                                             gestureHudLabel = null
                                         }
@@ -455,7 +472,7 @@ fun VideoPlayerScreen(
                                         if (isHoldSpeedActive) {
                                             // Cancel hold speed if user starts dragging
                                             isHoldSpeedActive = false
-                                            onTemporarySpeed(speedBeforeHold)
+                                            onTemporarySpeedState(speedBeforeHold)
                                         }
                                         dragMode = if (abs(totalDx) > abs(totalDy)) 1 else 2
                                         if (dragMode == 1) {
@@ -468,12 +485,12 @@ fun VideoPlayerScreen(
                                     when (dragMode) {
                                         1 -> {
                                             change.consume()
-                                            val maxDur = engine.durationMs.coerceAtLeast(1L)
+                                            val maxDur = totalDurationState.coerceAtLeast(1L)
                                             val spanMs = min(maxDur, 180_000L).toFloat()
                                             val deltaMs = (totalDx / size.width.coerceAtLeast(1)) * spanMs
                                             val target = (swipeSeekStartMs + deltaMs.toLong()).coerceIn(0L, maxDur)
                                             swipeSeekTargetMs = target
-                                            onScrubPreview(target)
+                                            onScrubPreviewState(target)
                                         }
                                         2 -> {
                                             change.consume()
@@ -496,7 +513,7 @@ fun VideoPlayerScreen(
                                                 )
                                                 gestureHudIsBrightness = false
                                                 gestureHudValue = volumeLevel
-                                                val boostSuffix = if (eqState.volumeBoostPercent > 100) " +${eqState.volumeBoostPercent - 100}%" else ""
+                                                val boostSuffix = if (volumeBoostState > 100) " +${volumeBoostState - 100}%" else ""
                                                 gestureHudLabel = "${(volumeLevel * 100).roundToInt()}%$boostSuffix"
                                             }
                                         }
@@ -509,7 +526,12 @@ fun VideoPlayerScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .pointerInput(Unit) { detectTapGestures { controlsVisible = !controlsVisible } },
+                        .pointerInput(Unit) {
+                            detectTapGestures {
+                                controlsVisible = !controlsVisible
+                                hudInteractionTick++
+                            }
+                        },
                 )
             }
 
@@ -736,8 +758,8 @@ fun VideoPlayerScreen(
             // Player HUD Controls Overlay
             AnimatedVisibility(
                 visible = controlsVisible && engine.errorInfo == null,
-                enter = fadeIn(),
-                exit = fadeOut(),
+                enter = fadeIn(animationSpec = tween(160)),
+                exit = fadeOut(animationSpec = tween(220)),
                 modifier = Modifier.fillMaxSize(),
             ) {
                 if (session.controlsLocked) {
@@ -779,13 +801,22 @@ fun VideoPlayerScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .statusBarsPadding()
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             IconButton(onClick = onClose, modifier = Modifier.testTag("player_back_button")) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Close player", tint = OnPosterPrimary)
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(CircleShape)
+                                        .background(FrostedEspresso)
+                                        .border(0.75.dp, FrostedEspressoBorder, CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Close player", tint = OnPosterPrimary, modifier = Modifier.size(20.dp))
+                                }
                             }
-                            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                            Column(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
                                 Text(
                                     text = session.activeVideo?.title ?: "Playing",
                                     style = MaterialTheme.typography.titleMedium.copy(color = OnPosterPrimary),
@@ -801,17 +832,17 @@ fun VideoPlayerScreen(
                                     Text(meta, style = MaterialTheme.typography.labelSmall.copy(color = OnPosterMuted))
                                 }
                             }
-                            IconButton(onClick = onToggleFavorite) {
+                            IconButton(onClick = { onToggleFavorite(); hudInteractionTick++ }) {
                                 Icon(
                                     imageVector = if (session.activeVideo?.isFavorite == true) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                                     contentDescription = "Favorite",
                                     tint = if (session.activeVideo?.isFavorite == true) BurntOrange else OnPosterPrimary,
                                 )
                             }
-                            IconButton(onClick = { showInfoSheet = true }, modifier = Modifier.testTag("player_info_button")) {
+                            IconButton(onClick = { showInfoSheet = true; hudInteractionTick++ }, modifier = Modifier.testTag("player_info_button")) {
                                 Icon(Icons.Rounded.Info, contentDescription = "Video info", tint = OnPosterPrimary)
                             }
-                            IconButton(onClick = onEnterPip, modifier = Modifier.testTag("player_pip_button")) {
+                            IconButton(onClick = { onEnterPip(); hudInteractionTick++ }, modifier = Modifier.testTag("player_pip_button")) {
                                 Icon(Icons.Rounded.PictureInPictureAlt, contentDescription = "Picture in Picture", tint = OnPosterPrimary)
                             }
                         }
@@ -820,24 +851,36 @@ fun VideoPlayerScreen(
                         Row(
                             modifier = Modifier.align(Alignment.Center),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
-                            IconButton(onClick = onPrevious) {
-                                Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", tint = OnPosterPrimary, modifier = Modifier.size(30.dp))
+                            IconButton(
+                                onClick = { onPrevious(); hudInteractionTick++ },
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .background(FrostedEspresso)
+                                    .border(0.75.dp, FrostedEspressoBorder, CircleShape),
+                            ) {
+                                Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", tint = OnPosterPrimary, modifier = Modifier.size(26.dp))
                             }
                             IconButton(
-                                onClick = { onSeekBy(-(skipSeconds * 1000L)) },
-                                modifier = Modifier.testTag("player_rewind_button"),
+                                onClick = { onSeekBy(-(skipSeconds * 1000L)); hudInteractionTick++ },
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .clip(CircleShape)
+                                    .background(FrostedEspresso)
+                                    .border(0.75.dp, FrostedEspressoBorder, CircleShape)
+                                    .testTag("player_rewind_button"),
                             ) {
-                                Icon(Icons.Rounded.Replay10, contentDescription = "Rewind", tint = OnPosterPrimary, modifier = Modifier.size(32.dp))
+                                Icon(Icons.Rounded.Replay10, contentDescription = "Rewind", tint = OnPosterPrimary, modifier = Modifier.size(28.dp))
                             }
                             Surface(
                                 shape = CircleShape,
                                 color = BurntOrange,
-                                shadowElevation = 10.dp,
                                 modifier = Modifier
-                                    .size(72.dp)
-                                    .clickable(onClick = onTogglePlayPause)
+                                    .size(68.dp)
+                                    .clip(CircleShape)
+                                    .clickable { onTogglePlayPause(); hudInteractionTick++ }
                                     .testTag("player_play_pause_button"),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -845,18 +888,30 @@ fun VideoPlayerScreen(
                                         imageVector = if (engine.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                         contentDescription = if (engine.isPlaying) "Pause" else "Play",
                                         tint = CinemaCharcoal,
-                                        modifier = Modifier.size(40.dp),
+                                        modifier = Modifier.size(38.dp),
                                     )
                                 }
                             }
                             IconButton(
-                                onClick = { onSeekBy(skipSeconds * 1000L) },
-                                modifier = Modifier.testTag("player_forward_button"),
+                                onClick = { onSeekBy(skipSeconds * 1000L); hudInteractionTick++ },
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .clip(CircleShape)
+                                    .background(FrostedEspresso)
+                                    .border(0.75.dp, FrostedEspressoBorder, CircleShape)
+                                    .testTag("player_forward_button"),
                             ) {
-                                Icon(Icons.Rounded.Forward10, contentDescription = "Forward", tint = OnPosterPrimary, modifier = Modifier.size(32.dp))
+                                Icon(Icons.Rounded.Forward10, contentDescription = "Forward", tint = OnPosterPrimary, modifier = Modifier.size(28.dp))
                             }
-                            IconButton(onClick = onNext) {
-                                Icon(Icons.Rounded.SkipNext, contentDescription = "Next", tint = OnPosterPrimary, modifier = Modifier.size(30.dp))
+                            IconButton(
+                                onClick = { onNext(); hudInteractionTick++ },
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .background(FrostedEspresso)
+                                    .border(0.75.dp, FrostedEspressoBorder, CircleShape),
+                            ) {
+                                Icon(Icons.Rounded.SkipNext, contentDescription = "Next", tint = OnPosterPrimary, modifier = Modifier.size(26.dp))
                             }
                         }
 
@@ -917,8 +972,8 @@ fun VideoPlayerScreen(
                                     style = MaterialTheme.typography.labelSmall.copy(color = OnPosterPrimary),
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    MiniPlayerPill("-1F") { onStepFrame(false) }
-                                    MiniPlayerPill("+1F") { onStepFrame(true) }
+                                    MiniPlayerPill("-1F") { onStepFrame(false); hudInteractionTick++ }
+                                    MiniPlayerPill("+1F") { onStepFrame(true); hudInteractionTick++ }
                                 }
                                 Text(
                                     text = VideoFormatUtils.formatDuration(engine.durationMs),
@@ -941,6 +996,7 @@ fun VideoPlayerScreen(
                                         onSeekTo(scrubPositionMs)
                                         isScrubbing = false
                                         onClearScrubPreview()
+                                        hudInteractionTick++
                                     },
                                     colors = SliderDefaults.colors(
                                         thumbColor = BurntOrange,
@@ -963,7 +1019,7 @@ fun VideoPlayerScreen(
                                             }
                                             .size(5.dp)
                                             .clip(CircleShape)
-                                            .background(PaperElevated),
+                                            .background(OnPosterPrimary),
                                     )
                                 }
                             }
