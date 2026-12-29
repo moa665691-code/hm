@@ -64,11 +64,14 @@ import androidx.compose.ui.unit.sp
 import com.example.data.local.EqPresetEntity
 import com.example.data.model.EqualizerState
 import com.example.ui.theme.BurntOrange
+import com.example.ui.theme.BurntOrangeBright
 import com.example.ui.theme.BurntOrangeContainer
 import com.example.ui.theme.CreamSurface
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
 import com.example.ui.theme.IvoryCanvas
+import com.example.ui.theme.IvorySubtle
+import com.example.ui.theme.OnPosterPrimary
 import com.example.ui.theme.PaperElevated
 import com.example.ui.theme.PlayfairDisplayFamily
 import com.example.ui.theme.TerracottaRose
@@ -95,8 +98,8 @@ fun EqualizerBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = IvoryCanvas,
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        containerColor = IvorySubtle,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         Column(
             modifier = Modifier
@@ -115,14 +118,11 @@ fun EqualizerBottomSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(Icons.Rounded.Equalizer, contentDescription = null, tint = BurntOrange)
+                    Icon(Icons.Rounded.Equalizer, contentDescription = null, tint = BurntOrangeBright)
                     Column {
                         Text(
-                            "7-Band Equalizer",
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontFamily = PlayfairDisplayFamily,
-                                color = EspressoInk,
-                            ),
+                            "7-band equalizer",
+                            style = MaterialTheme.typography.headlineMedium.copy(color = EspressoInk),
                         )
                         Text(
                             text = if (eqState.hardwareEqAvailable) {
@@ -139,8 +139,10 @@ fun EqualizerBottomSheet(
                         checked = eqState.isEnabled,
                         onCheckedChange = onToggleEnabled,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = com.example.ui.theme.CinemaCharcoal,
+                            checkedThumbColor = OnPosterPrimary,
                             checkedTrackColor = BurntOrange,
+                            uncheckedThumbColor = EspressoMuted,
+                            uncheckedTrackColor = CreamSurface,
                         ),
                     )
                     IconButton(onClick = onDismiss) {
@@ -153,9 +155,9 @@ fun EqualizerBottomSheet(
 
             // Smooth EQ curve preview Canvas
             Surface(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = com.example.ui.theme.CinemaCharcoal,
-                border = BorderStroke(1.dp, WarmSand),
+                border = BorderStroke(0.75.dp, WarmSand),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(104.dp),
@@ -168,7 +170,7 @@ fun EqualizerBottomSheet(
                     val midY = size.height / 2f
                     // Zero dB guide line
                     drawLine(
-                        color = Color.White.copy(alpha = 0.18f),
+                        color = Color.White.copy(alpha = 0.16f),
                         start = Offset(0f, midY),
                         end = Offset(size.width, midY),
                         strokeWidth = 1.dp.toPx(),
@@ -200,18 +202,18 @@ fun EqualizerBottomSheet(
                     drawPath(
                         fillPath,
                         brush = Brush.verticalGradient(
-                            colors = listOf(BurntOrange.copy(alpha = if (eqState.isEnabled) 0.42f else 0.12f), Color.Transparent),
+                            colors = listOf(BurntOrangeBright.copy(alpha = if (eqState.isEnabled) 0.42f else 0.12f), Color.Transparent),
                         ),
                     )
                     drawPath(
                         linePath,
-                        color = if (eqState.isEnabled) BurntOrange else PaperElevated.copy(alpha = 0.4f),
-                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+                        color = if (eqState.isEnabled) BurntOrangeBright else EspressoMuted.copy(alpha = 0.4f),
+                        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
                     )
                     points.forEach { pt ->
                         drawCircle(
-                            color = PaperElevated,
-                            radius = 4.dp.toPx(),
+                            color = OnPosterPrimary,
+                            radius = 3.5.dp.toPx(),
                             center = pt,
                         )
                     }
@@ -228,31 +230,31 @@ fun EqualizerBottomSheet(
                 items(presets, key = { it.id }) { preset ->
                     val selected = eqState.activePresetId == preset.id
                     Surface(
-                        shape = RoundedCornerShape(50),
+                        shape = RoundedCornerShape(8.dp),
                         color = if (selected) BurntOrange else PaperElevated,
-                        border = BorderStroke(1.dp, if (selected) BurntOrange else WarmSand),
+                        border = BorderStroke(0.75.dp, if (selected) BurntOrangeBright else WarmSand),
                         modifier = Modifier
-                            .height(48.dp)
-                            .padding(vertical = 4.dp)
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable { onSelectPreset(preset) }
                             .testTag("eq_preset_${preset.name.lowercase().replace(' ', '_')}"),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 14.dp),
+                            modifier = Modifier.padding(horizontal = 13.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
                                 text = preset.name,
                                 style = MaterialTheme.typography.labelLarge.copy(
-                                    color = if (selected) com.example.ui.theme.CinemaCharcoal else EspressoInk,
+                                    color = if (selected) OnPosterPrimary else EspressoInk,
                                 ),
                             )
                             if (!preset.isBuiltIn) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
                                     contentDescription = "Delete preset",
-                                    tint = if (selected) com.example.ui.theme.CinemaCharcoal else TerracottaRose,
+                                    tint = if (selected) OnPosterPrimary else TerracottaRose,
                                     modifier = Modifier
                                         .size(14.dp)
                                         .clickable { onDeleteCustomPreset(preset.id) },
@@ -263,33 +265,34 @@ fun EqualizerBottomSheet(
                 }
                 item {
                     Surface(
-                        shape = RoundedCornerShape(50),
+                        shape = RoundedCornerShape(8.dp),
                         color = BurntOrangeContainer,
+                        border = BorderStroke(0.75.dp, BurntOrange.copy(alpha = 0.5f)),
                         modifier = Modifier
-                            .height(48.dp)
-                            .padding(vertical = 4.dp)
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable { showSaveDialog = true }
                             .testTag("eq_save_preset_button"),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 14.dp),
+                            modifier = Modifier.padding(horizontal = 13.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, tint = BurntOrange, modifier = Modifier.size(16.dp))
-                            Text("Save", style = MaterialTheme.typography.labelLarge.copy(color = BurntOrange))
+                            Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, tint = BurntOrangeBright, modifier = Modifier.size(16.dp))
+                            Text("Save", style = MaterialTheme.typography.labelLarge.copy(color = EspressoInk))
                         }
                     }
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
 
             // 7 Band Sliders
             Surface(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = PaperElevated,
-                border = BorderStroke(1.dp, WarmSand),
+                border = BorderStroke(0.75.dp, WarmSand),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -438,9 +441,9 @@ fun EqualizerBottomSheet(
                     enabled = name.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BurntOrange,
-                        contentColor = com.example.ui.theme.CinemaCharcoal,
+                        contentColor = OnPosterPrimary,
                     ),
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(10.dp),
                 ) { Text("Save") }
             },
             dismissButton = {

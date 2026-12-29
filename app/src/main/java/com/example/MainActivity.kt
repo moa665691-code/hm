@@ -474,7 +474,7 @@ private fun FramesApp(
                 .padding(bottom = if (playerSession.isPlayerOpen) 24.dp else 94.dp, start = 20.dp, end = 20.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(12.dp),
                 color = FrostedEspressoStrong,
                 border = BorderStroke(0.75.dp, BurntOrangeSoft),
                 shadowElevation = 10.dp,
@@ -482,7 +482,7 @@ private fun FramesApp(
                 Text(
                     text = toastMessage.orEmpty(),
                     style = MaterialTheme.typography.labelLarge.copy(color = EspressoInk),
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
                 )
             }
         }

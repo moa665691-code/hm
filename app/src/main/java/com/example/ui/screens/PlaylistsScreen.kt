@@ -72,16 +72,17 @@ import com.example.data.model.RepeatMode
 import com.example.data.model.VideoFormatUtils
 import com.example.ui.components.EditorialEmptyState
 import com.example.ui.components.VideoPosterArt
+import com.example.ui.components.pressableScale
 import com.example.ui.theme.BurntOrange
-import com.example.ui.theme.CinemaCharcoal
+import com.example.ui.theme.BurntOrangeBright
 import com.example.ui.theme.CreamSurface
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
 import com.example.ui.theme.FrostedEspressoStrong
 import com.example.ui.theme.IvoryCanvas
 import com.example.ui.theme.OchreContainer
+import com.example.ui.theme.OnPosterPrimary
 import com.example.ui.theme.PaperElevated
-import com.example.ui.theme.PlayfairDisplayFamily
 import com.example.ui.theme.SageContainer
 import com.example.ui.theme.SlateContainer
 import com.example.ui.theme.TerracottaRose
@@ -160,11 +161,11 @@ fun PlaylistsScreen(
                             text = "Playlists",
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 color = EspressoInk,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                             ),
                         )
                         Text(
-                            text = "${playlists.size} curated reel${if (playlists.size == 1) "" else "s"}",
+                            text = "${playlists.size} playlist${if (playlists.size == 1) "" else "s"}",
                             style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
                         )
                     }
@@ -173,8 +174,8 @@ fun PlaylistsScreen(
                     Box(
                         modifier = Modifier
                             .padding(end = 12.dp)
-                            .size(36.dp)
-                            .clip(CircleShape)
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .background(BurntOrange)
                             .clickable { showCreateDialog = true }
                             .testTag("create_playlist_button"),
@@ -183,8 +184,8 @@ fun PlaylistsScreen(
                         Icon(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = "Create playlist",
-                            tint = CinemaCharcoal,
-                            modifier = Modifier.size(20.dp),
+                            tint = OnPosterPrimary,
+                            modifier = Modifier.size(19.dp),
                         )
                     }
                 },
@@ -200,9 +201,9 @@ fun PlaylistsScreen(
             ) {
                 EditorialEmptyState(
                     icon = Icons.Rounded.CollectionsBookmark,
-                    title = "Curate your film nights",
-                    description = "Group favorite MKVs, series episodes, or reference clips into ordered playlists with shuffle and repeat modes.",
-                    primaryActionLabel = "New Playlist",
+                    title = "No playlists yet",
+                    description = "Group MKVs, series episodes, or reference clips into ordered queues with shuffle and repeat.",
+                    primaryActionLabel = "New playlist",
                     onPrimaryAction = { showCreateDialog = true },
                 )
             }
@@ -221,27 +222,26 @@ fun PlaylistsScreen(
                     contentType = { _, _ -> "playlist_card" },
                 ) { _, pwv ->
                     val accent = PLAYLIST_ACCENTS[pwv.playlist.accentIndex % PLAYLIST_ACCENTS.size]
-                    val iconTint = if (accent == BurntOrange) CinemaCharcoal else EspressoInk
                     val totalMs = pwv.videos.sumOf { it.durationMs }
 
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = PaperElevated,
                         border = BorderStroke(0.75.dp, WarmSand),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onSelectPlaylist(pwv.playlist.id) }
+                            .pressableScale { onSelectPlaylist(pwv.playlist.id) }
                             .testTag("playlist_card_${pwv.playlist.id}"),
                     ) {
                         Row(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .size(60.dp)
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(accent),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -251,18 +251,15 @@ fun PlaylistsScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.CollectionsBookmark,
                                         contentDescription = null,
-                                        tint = iconTint,
-                                        modifier = Modifier.size(28.dp),
+                                        tint = OnPosterPrimary,
+                                        modifier = Modifier.size(26.dp),
                                     )
                                 }
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = pwv.playlist.name,
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        color = EspressoInk,
-                                        fontWeight = FontWeight.Bold,
-                                    ),
+                                    style = MaterialTheme.typography.titleMedium.copy(color = EspressoInk),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -277,8 +274,8 @@ fun PlaylistsScreen(
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     text = "${pwv.videos.size} video${if (pwv.videos.size == 1) "" else "s"}" +
-                                        if (totalMs > 0) " • ${VideoFormatUtils.formatDurationCompact(totalMs)}" else "",
-                                    style = MaterialTheme.typography.labelSmall.copy(color = BurntOrange),
+                                        if (totalMs > 0) " · ${VideoFormatUtils.formatDurationCompact(totalMs)}" else "",
+                                    style = MaterialTheme.typography.labelSmall.copy(color = BurntOrangeBright),
                                 )
                             }
                             IconButton(
@@ -287,7 +284,7 @@ fun PlaylistsScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(38.dp)
+                                        .size(36.dp)
                                         .clip(CircleShape)
                                         .background(if (pwv.videos.isNotEmpty()) BurntOrange else CreamSurface),
                                     contentAlignment = Alignment.Center,
@@ -295,7 +292,8 @@ fun PlaylistsScreen(
                                     Icon(
                                         Icons.Rounded.PlayArrow,
                                         contentDescription = "Play playlist",
-                                        tint = if (pwv.videos.isNotEmpty()) CinemaCharcoal else EspressoMuted,
+                                        tint = if (pwv.videos.isNotEmpty()) OnPosterPrimary else EspressoMuted,
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
@@ -308,7 +306,7 @@ fun PlaylistsScreen(
 
     if (showCreateDialog) {
         PlaylistEditorDialog(
-            title = "New Playlist",
+            title = "New playlist",
             initialName = "",
             initialDescription = "",
             showAccentPicker = true,
@@ -351,7 +349,7 @@ private fun PlaylistDetailContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -360,10 +358,7 @@ private fun PlaylistDetailContent(
             }
             Text(
                 text = playlistWithVideos.playlist.name,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontFamily = PlayfairDisplayFamily,
-                    color = EspressoInk,
-                ),
+                style = MaterialTheme.typography.headlineMedium.copy(color = EspressoInk),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -380,32 +375,32 @@ private fun PlaylistDetailContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 6.dp),
+                .padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(
                 onClick = onPlayAll,
                 enabled = playlistWithVideos.videos.isNotEmpty(),
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BurntOrange,
-                    contentColor = CinemaCharcoal,
+                    contentColor = OnPosterPrimary,
                 ),
-                modifier = Modifier.height(48.dp),
+                modifier = Modifier.height(42.dp),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Play All")
+                Text("Play all")
             }
             OutlinedButton(
                 onClick = onShuffle,
                 enabled = playlistWithVideos.videos.isNotEmpty(),
-                shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, WarmHairline),
-                modifier = Modifier.height(48.dp),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(0.75.dp, WarmHairline),
+                modifier = Modifier.height(42.dp),
             ) {
-                Icon(Icons.Rounded.Shuffle, contentDescription = null, tint = EspressoInk, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Shuffle, contentDescription = null, tint = EspressoInk, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(4.dp))
                 Text("Shuffle", color = EspressoInk)
             }
@@ -413,46 +408,46 @@ private fun PlaylistDetailContent(
                 Icon(
                     imageVector = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                     contentDescription = "Repeat: ${repeatMode.label}",
-                    tint = if (repeatMode == RepeatMode.OFF) EspressoMuted else BurntOrange,
+                    tint = if (repeatMode == RepeatMode.OFF) EspressoMuted else BurntOrangeBright,
                 )
             }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = { showAddVideosDialog = true }) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
                         .background(BurntOrange),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Add videos", tint = CinemaCharcoal)
+                    Icon(Icons.Rounded.Add, contentDescription = "Add videos", tint = OnPosterPrimary)
                 }
             }
         }
 
         if (playlistWithVideos.videos.isEmpty()) {
-            Box(modifier = Modifier.padding(20.dp)) {
+            Box(modifier = Modifier.padding(16.dp)) {
                 EditorialEmptyState(
                     icon = Icons.Rounded.CollectionsBookmark,
                     title = "Playlist is empty",
-                    description = "Add videos from your library and arrange them in any screening order.",
-                    primaryActionLabel = "Add Videos",
+                    description = "Add videos from your library and reorder them as needed.",
+                    primaryActionLabel = "Add videos",
                     onPrimaryAction = { showAddVideosDialog = true },
                 )
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 128.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 itemsIndexed(playlistWithVideos.videos, key = { _, v -> v.uriString }) { idx, video ->
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = PaperElevated,
-                        border = BorderStroke(1.dp, WarmSand),
+                        border = BorderStroke(0.75.dp, WarmSand),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onPlayVideo(video) },
+                            .pressableScale { onPlayVideo(video) },
                     ) {
                         Row(
                             modifier = Modifier.padding(10.dp),
@@ -461,14 +456,14 @@ private fun PlaylistDetailContent(
                         ) {
                             Text(
                                 text = "${idx + 1}",
-                                style = MaterialTheme.typography.labelSmall.copy(color = BurntOrange),
+                                style = MaterialTheme.typography.labelSmall.copy(color = BurntOrangeBright),
                                 modifier = Modifier.width(18.dp),
                             )
                             Box(
                                 modifier = Modifier
-                                    .width(72.dp)
-                                    .height(50.dp)
-                                    .clip(RoundedCornerShape(12.dp)),
+                                    .width(76.dp)
+                                    .height(44.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
                             ) {
                                 VideoPosterArt(video = video, modifier = Modifier.fillMaxSize())
                             }
@@ -480,7 +475,7 @@ private fun PlaylistDetailContent(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    text = "${video.format} • ${VideoFormatUtils.formatDuration(video.durationMs)}",
+                                    text = "${video.format} · ${VideoFormatUtils.formatDuration(video.durationMs)}",
                                     style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
                                 )
                             }
@@ -506,7 +501,7 @@ private fun PlaylistDetailContent(
 
     if (showRenameDialog) {
         PlaylistEditorDialog(
-            title = "Edit Playlist",
+            title = "Edit playlist",
             initialName = playlistWithVideos.playlist.name,
             initialDescription = playlistWithVideos.playlist.description,
             showAccentPicker = false,
@@ -524,19 +519,19 @@ private fun PlaylistDetailContent(
         AlertDialog(
             onDismissRequest = { showAddVideosDialog = false },
             containerColor = PaperElevated,
-            shape = RoundedCornerShape(26.dp),
-            title = { Text("Add Videos", style = MaterialTheme.typography.headlineMedium) },
+            shape = RoundedCornerShape(20.dp),
+            title = { Text("Add videos", style = MaterialTheme.typography.headlineSmall.copy(color = EspressoInk)) },
             text = {
                 if (available.isEmpty()) {
                     Text(
-                        "All videos in your library are already in this playlist.",
+                        "Every video in your library is already in this playlist.",
                         style = MaterialTheme.typography.bodyMedium.copy(color = EspressoMuted),
                     )
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(available) { _, v ->
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 color = CreamSurface,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -556,7 +551,7 @@ private fun PlaylistDetailContent(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    Icon(Icons.Rounded.Add, contentDescription = "Add", tint = BurntOrange)
+                                    Icon(Icons.Rounded.Add, contentDescription = "Add", tint = BurntOrangeBright)
                                 }
                             }
                         }
@@ -564,7 +559,7 @@ private fun PlaylistDetailContent(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAddVideosDialog = false }) { Text("Done", color = EspressoInk) }
+                TextButton(onClick = { showAddVideosDialog = false }) { Text("Done", color = BurntOrangeBright) }
             },
         )
     }
@@ -586,17 +581,24 @@ private fun PlaylistEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = PaperElevated,
-        shape = RoundedCornerShape(26.dp),
-        title = { Text(title, style = MaterialTheme.typography.headlineMedium) },
+        shape = RoundedCornerShape(20.dp),
+        title = { Text(title, style = MaterialTheme.typography.headlineSmall.copy(color = EspressoInk)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Playlist Name") },
+                    label = { Text("Playlist name") },
                     placeholder = { Text("Weekend Cinema") },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BurntOrange, unfocusedBorderColor = WarmHairline),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = BurntOrangeBright,
+                        unfocusedBorderColor = WarmHairline,
+                        focusedLabelColor = BurntOrangeBright,
+                        focusedTextColor = EspressoInk,
+                        unfocusedTextColor = EspressoInk,
+                    ),
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -604,7 +606,14 @@ private fun PlaylistEditorDialog(
                     onValueChange = { desc = it },
                     label = { Text("Description (optional)") },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BurntOrange, unfocusedBorderColor = WarmHairline),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = BurntOrangeBright,
+                        unfocusedBorderColor = WarmHairline,
+                        focusedLabelColor = BurntOrangeBright,
+                        focusedTextColor = EspressoInk,
+                        unfocusedTextColor = EspressoInk,
+                    ),
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (showAccentPicker) {
@@ -612,21 +621,18 @@ private fun PlaylistEditorDialog(
                         PLAYLIST_ACCENTS.forEachIndexed { idx, color ->
                             Box(
                                 modifier = Modifier
-                                    .size(34.dp)
+                                    .size(32.dp)
                                     .clip(CircleShape)
                                     .background(color)
-                                    .clickable { accent = idx }
-                                    .let {
-                                        if (accent == idx) it.padding(3.dp).clip(CircleShape).background(Color.Transparent) else it
-                                    },
+                                    .clickable { accent = idx },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (accent == idx) {
                                     Box(
                                         modifier = Modifier
-                                            .size(12.dp)
+                                            .size(10.dp)
                                             .clip(CircleShape)
-                                            .background(PaperElevated),
+                                            .background(OnPosterPrimary),
                                     )
                                 }
                             }
@@ -641,9 +647,9 @@ private fun PlaylistEditorDialog(
                 enabled = name.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BurntOrange,
-                    contentColor = CinemaCharcoal,
+                    contentColor = OnPosterPrimary,
                 ),
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(10.dp),
             ) { Text("Save") }
         },
         dismissButton = {

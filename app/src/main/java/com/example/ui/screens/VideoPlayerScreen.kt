@@ -128,6 +128,8 @@ import com.example.data.model.SubtitleStylePrefs
 import com.example.data.model.VideoFormatUtils
 import com.example.player.EnginePlaybackState
 import com.example.ui.theme.BurntOrange
+import com.example.ui.theme.BurntOrangeBright
+import com.example.ui.theme.BurntOrangeContainer
 import com.example.ui.theme.CinemaCharcoal
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.FrostedEspresso
@@ -626,13 +628,13 @@ fun VideoPlayerScreen(
                         Icon(
                             imageVector = Icons.Rounded.FastForward,
                             contentDescription = "2x speed active",
-                            tint = CinemaCharcoal,
+                            tint = OnPosterPrimary,
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
                             text = "2× Speed",
                             style = MaterialTheme.typography.labelLarge.copy(
-                                color = CinemaCharcoal,
+                                color = OnPosterPrimary,
                                 fontWeight = FontWeight.Bold,
                             ),
                         )
@@ -737,19 +739,19 @@ fun VideoPlayerScreen(
                             if (err.canRetryWithFfmpeg) {
                                 Button(
                                     onClick = onRetryWithFfmpeg,
-                                    shape = RoundedCornerShape(50),
+                                    shape = RoundedCornerShape(10.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = BurntOrange,
-                                        contentColor = CinemaCharcoal,
+                                        contentColor = OnPosterPrimary,
                                     ),
-                                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                                ) { Text("Retry with FFmpeg Engine") }
+                                    modifier = Modifier.fillMaxWidth().height(46.dp),
+                                ) { Text("Retry with FFmpeg engine") }
                             }
                             OutlinedButton(
                                 onClick = onClose,
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
-                            ) { Text("Back to Library", color = EspressoInk) }
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth().height(46.dp),
+                            ) { Text("Back to library", color = EspressoInk) }
                         }
                     }
                 }
@@ -836,7 +838,7 @@ fun VideoPlayerScreen(
                                 Icon(
                                     imageVector = if (session.activeVideo?.isFavorite == true) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                                     contentDescription = "Favorite",
-                                    tint = if (session.activeVideo?.isFavorite == true) BurntOrange else OnPosterPrimary,
+                                    tint = if (session.activeVideo?.isFavorite == true) BurntOrangeBright else OnPosterPrimary,
                                 )
                             }
                             IconButton(onClick = { showInfoSheet = true; hudInteractionTick++ }, modifier = Modifier.testTag("player_info_button")) {
@@ -887,7 +889,7 @@ fun VideoPlayerScreen(
                                     Icon(
                                         imageVector = if (engine.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                         contentDescription = if (engine.isPlaying) "Pause" else "Play",
-                                        tint = CinemaCharcoal,
+                                        tint = OnPosterPrimary,
                                         modifier = Modifier.size(38.dp),
                                     )
                                 }
@@ -999,9 +1001,9 @@ fun VideoPlayerScreen(
                                         hudInteractionTick++
                                     },
                                     colors = SliderDefaults.colors(
-                                        thumbColor = BurntOrange,
-                                        activeTrackColor = BurntOrange,
-                                        inactiveTrackColor = Color.White.copy(alpha = 0.25f),
+                                        thumbColor = BurntOrangeBright,
+                                        activeTrackColor = BurntOrangeBright,
+                                        inactiveTrackColor = Color.White.copy(alpha = 0.24f),
                                     ),
                                     modifier = Modifier.fillMaxWidth().testTag("player_timeline_slider"),
                                 )
@@ -1204,9 +1206,9 @@ fun VideoPlayerScreen(
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BurntOrange,
-                        contentColor = CinemaCharcoal,
+                        contentColor = OnPosterPrimary,
                     ),
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(10.dp),
                 ) { Text("Save") }
             },
             dismissButton = {
@@ -1219,12 +1221,12 @@ fun VideoPlayerScreen(
 @Composable
 private fun MiniPlayerPill(label: String, onClick: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(6.dp),
         color = FrostedEspresso,
-        border = BorderStroke(0.5.dp, FrostedEspressoBorder),
+        border = BorderStroke(0.75.dp, FrostedEspressoBorder),
         modifier = Modifier
-            .height(48.dp)
-            .padding(vertical = 8.dp)
+            .height(34.dp)
+            .clip(RoundedCornerShape(6.dp))
             .clickable(onClick = onClick),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp)) {
@@ -1241,21 +1243,29 @@ private fun PlayerQuickChip(
     onClick: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(50),
-        color = if (active) BurntOrange else FrostedEspresso,
-        border = BorderStroke(0.75.dp, if (active) BurntOrange else FrostedEspressoBorder),
+        shape = RoundedCornerShape(8.dp),
+        color = if (active) BurntOrangeContainer else FrostedEspresso,
+        border = BorderStroke(0.75.dp, if (active) BurntOrangeBright else FrostedEspressoBorder),
         modifier = Modifier
-            .height(48.dp)
-            .padding(vertical = 5.dp)
+            .height(36.dp)
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(horizontal = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Icon(icon, contentDescription = label, tint = if (active) CinemaCharcoal else OnPosterPrimary, modifier = Modifier.size(16.dp))
-            Text(label, style = MaterialTheme.typography.labelSmall.copy(color = if (active) CinemaCharcoal else OnPosterPrimary))
+            Icon(
+                icon,
+                contentDescription = label,
+                tint = if (active) BurntOrangeBright else OnPosterPrimary,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall.copy(color = OnPosterPrimary),
+            )
         }
     }
 }

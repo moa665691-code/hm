@@ -68,7 +68,9 @@ import com.example.data.local.ChapterEntity
 import com.example.data.local.VideoEntity
 import com.example.data.model.VideoFormatUtils
 import com.example.ui.components.VideoPosterArt
+import com.example.ui.components.pressableScale
 import com.example.ui.theme.BurntOrange
+import com.example.ui.theme.BurntOrangeBright
 import com.example.ui.theme.BurntOrangeContainer
 import com.example.ui.theme.CinemaCharcoal
 import com.example.ui.theme.CreamSurface
@@ -172,8 +174,9 @@ fun VideoDetailScreen(
 
                     // Format pill
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(6.dp),
                         color = FrostedEspresso,
+                        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.14f)),
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(14.dp),
@@ -182,7 +185,7 @@ fun VideoDetailScreen(
                             text = buildList {
                                 add(video.format)
                                 if (video.height > 0) add(VideoFormatUtils.formatResolutionBadge(video.width, video.height))
-                            }.joinToString(" • "),
+                            }.joinToString(" · "),
                             style = MaterialTheme.typography.labelSmall.copy(color = OnPosterPrimary),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         )
@@ -192,16 +195,17 @@ fun VideoDetailScreen(
                     Box(
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .size(64.dp)
+                            .size(62.dp)
                             .clip(CircleShape)
-                            .background(BurntOrange.copy(alpha = 0.94f)),
+                            .background(BurntOrange.copy(alpha = 0.94f))
+                            .border(0.75.dp, Color.White.copy(alpha = 0.2f), CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.PlayArrow,
                             contentDescription = "Play ${video.title}",
-                            tint = com.example.ui.theme.CinemaCharcoal,
-                            modifier = Modifier.size(36.dp),
+                            tint = OnPosterPrimary,
+                            modifier = Modifier.size(34.dp),
                         )
                     }
 
@@ -211,14 +215,14 @@ fun VideoDetailScreen(
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
                                 .fillMaxWidth()
-                                .height(4.dp)
-                                .background(Color.White.copy(alpha = 0.25f)),
+                                .height(3.dp)
+                                .background(Color.White.copy(alpha = 0.22f)),
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(video.progressFraction)
-                                    .height(4.dp)
-                                    .background(BurntOrange),
+                                    .height(3.dp)
+                                    .background(BurntOrangeBright),
                             )
                         }
                     }
@@ -248,37 +252,37 @@ fun VideoDetailScreen(
                         if (video.durationMs > 0L) add(VideoFormatUtils.formatDuration(video.durationMs))
                         if (video.fileSizeBytes > 0L) add(VideoFormatUtils.formatFileSize(video.fileSizeBytes))
                         if (video.playCount > 0) add("Played ${video.playCount}×")
-                    }.joinToString(" • ")
+                    }.joinToString(" · ")
                     Text(
                         text = summary,
-                        style = MaterialTheme.typography.bodyMedium.copy(color = EspressoMuted),
+                        style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
                     )
                 }
 
-                // Full-width iOS Primary Play / Resume button
+                // Primary Play / Resume button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Button(
                         onClick = { onPlay(null) },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = BurntOrange,
-                            contentColor = com.example.ui.theme.CinemaCharcoal,
+                            contentColor = OnPosterPrimary,
                         ),
                         modifier = Modifier
                             .weight(1f)
-                            .height(50.dp)
+                            .height(48.dp)
                             .testTag("detail_play_button"),
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(21.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = if (video.hasResumeProgress) {
                                 "Resume from ${VideoFormatUtils.formatDuration(video.lastPositionMs)}"
                             } else {
-                                "Play Video"
+                                "Play video"
                             },
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         )
@@ -286,11 +290,11 @@ fun VideoDetailScreen(
 
                     if (video.hasResumeProgress) {
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(10.dp),
                             color = PaperElevated,
                             border = BorderStroke(0.75.dp, WarmSand),
                             modifier = Modifier
-                                .size(50.dp)
+                                .size(48.dp)
                                 .clickable { onPlay(0L) },
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -304,7 +308,7 @@ fun VideoDetailScreen(
                     }
                 }
 
-                // Clean iOS Action Bar (Favorite, Playlist, Edit, Remove)
+                // Quick Action Bar (Favorite, Playlist, Edit, Remove)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -312,7 +316,7 @@ fun VideoDetailScreen(
                     DetailActionTile(
                         icon = if (video.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         label = if (video.isFavorite) "Saved" else "Favorite",
-                        tint = if (video.isFavorite) BurntOrange else EspressoInk,
+                        tint = if (video.isFavorite) BurntOrangeBright else EspressoInk,
                         onClick = onToggleFavorite,
                         modifier = Modifier.weight(1f).testTag("detail_favorite_button"),
                     )
@@ -352,15 +356,15 @@ fun VideoDetailScreen(
                             ),
                         )
                         TextButton(onClick = { showAddChapterDialog = true }) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, tint = BurntOrange, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Add, contentDescription = null, tint = BurntOrangeBright, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Add Marker", color = BurntOrange)
+                            Text("Add marker", color = BurntOrangeBright)
                         }
                     }
 
                     if (chapters.isEmpty()) {
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = PaperElevated,
                             border = BorderStroke(0.75.dp, WarmSand),
                             modifier = Modifier
@@ -372,7 +376,7 @@ fun VideoDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = BurntOrange, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = BurntOrangeBright, modifier = Modifier.size(18.dp))
                                 Text(
                                     "No chapter markers yet. Tap to add a timestamp.",
                                     style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
@@ -383,12 +387,12 @@ fun VideoDetailScreen(
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(chapters, key = { it.id }) { chapter ->
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     color = PaperElevated,
                                     border = BorderStroke(0.75.dp, WarmSand),
                                     modifier = Modifier
                                         .width(156.dp)
-                                        .clickable { onPlay(chapter.timestampMs) },
+                                        .pressableScale { onPlay(chapter.timestampMs) },
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(12.dp),
@@ -406,7 +410,7 @@ fun VideoDetailScreen(
                                                 Text(
                                                     text = VideoFormatUtils.formatDuration(chapter.timestampMs),
                                                     style = MaterialTheme.typography.labelSmall.copy(
-                                                        color = BurntOrange,
+                                                        color = BurntOrangeBright,
                                                         fontSize = 10.sp,
                                                     ),
                                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -461,17 +465,17 @@ fun VideoDetailScreen(
                     }
                 }
 
-                // Technical Specifications (iOS Inset-Grouped Table)
+                // Technical Specifications (Inset-Grouped Table)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "File Information",
+                        text = "File information",
                         style = MaterialTheme.typography.titleMedium.copy(
                             color = EspressoInk,
                             fontWeight = FontWeight.SemiBold,
                         ),
                     )
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = PaperElevated,
                         border = BorderStroke(0.75.dp, WarmSand),
                         modifier = Modifier.fillMaxWidth(),
@@ -537,9 +541,9 @@ fun VideoDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BurntOrange,
-                        contentColor = CinemaCharcoal,
+                        contentColor = OnPosterPrimary,
                     ),
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(10.dp),
                 ) { Text("Save") }
             },
             dismissButton = {
@@ -574,9 +578,9 @@ fun VideoDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BurntOrange,
-                        contentColor = CinemaCharcoal,
+                        contentColor = OnPosterPrimary,
                     ),
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(10.dp),
                 ) { Text("Save") }
             },
             dismissButton = {
@@ -621,9 +625,9 @@ fun VideoDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BurntOrange,
-                        contentColor = CinemaCharcoal,
+                        contentColor = OnPosterPrimary,
                     ),
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(10.dp),
                 ) { Text("Add") }
             },
             dismissButton = {
@@ -716,19 +720,19 @@ private fun DetailActionTile(
     tint: Color = EspressoInk,
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = PaperElevated,
         border = BorderStroke(0.75.dp, WarmSand),
         modifier = modifier
-            .height(62.dp)
-            .clickable(onClick = onClick),
+            .height(60.dp)
+            .pressableScale(onClick = onClick),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(19.dp))
             Spacer(Modifier.height(4.dp))
             Text(label, style = MaterialTheme.typography.bodySmall.copy(color = tint, fontSize = 11.5.sp))
         }
@@ -750,7 +754,7 @@ private fun SpecRow(label: String, value: String) {
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium.copy(color = EspressoMuted),
+            style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

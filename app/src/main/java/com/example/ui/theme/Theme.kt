@@ -9,11 +9,11 @@ import androidx.compose.ui.unit.dp
 
 private val FramesDarkColorScheme = darkColorScheme(
     primary = BurntOrange,
-    onPrimary = CinemaCharcoal,
+    onPrimary = OnPosterPrimary,
     primaryContainer = BurntOrangeContainer,
-    onPrimaryContainer = OnPosterPrimary,
-    secondary = EspressoInk,
-    onSecondary = IvoryCanvas,
+    onPrimaryContainer = EspressoInk,
+    secondary = BurntOrangeBright,
+    onSecondary = OnPosterPrimary,
     secondaryContainer = CreamSurface,
     onSecondaryContainer = EspressoInk,
     tertiary = SageOlive,
@@ -34,17 +34,18 @@ private val FramesDarkColorScheme = darkColorScheme(
     outline = WarmHairline,
     outlineVariant = WarmSand,
     error = TerracottaRose,
-    onError = IvoryCanvas,
+    onError = OnPosterPrimary,
     errorContainer = TerracottaContainer,
     onErrorContainer = EspressoInk,
 )
 
+// OpenDesign radius tiers: tighter on micro-badges/controls, softer on cards & sheets
 val FramesShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(34.dp),
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable

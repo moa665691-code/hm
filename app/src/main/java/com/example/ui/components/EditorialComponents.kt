@@ -2,13 +2,15 @@ package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,8 +62,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -69,6 +71,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -84,6 +87,7 @@ import coil.request.ImageRequest
 import com.example.data.local.VideoEntity
 import com.example.data.model.VideoFormatUtils
 import com.example.ui.theme.BurntOrange
+import com.example.ui.theme.BurntOrangeBright
 import com.example.ui.theme.BurntOrangeContainer
 import com.example.ui.theme.CinemaCharcoal
 import com.example.ui.theme.CreamSurface
@@ -93,7 +97,6 @@ import com.example.ui.theme.FrostedEspresso
 import com.example.ui.theme.FrostedEspressoBorder
 import com.example.ui.theme.FrostedEspressoStrong
 import com.example.ui.theme.FrostedIvoryBorder
-import com.example.ui.theme.OnPosterMuted
 import com.example.ui.theme.OnPosterPrimary
 import com.example.ui.theme.PaperElevated
 import com.example.ui.theme.PosterPaletteA
@@ -118,46 +121,74 @@ private val POSTER_PALETTES = listOf(
     PosterPaletteF,
 )
 
+/**
+ * Tactile spring press micro-interaction (OpenDesign Redesign Skill: scale(0.975) on active press).
+ */
+fun Modifier.pressableScale(
+    enabled: Boolean = true,
+    targetScale: Float = 0.975f,
+    onClick: () -> Unit,
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) targetScale else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "pressScale",
+    )
+    this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = enabled,
+            onClick = onClick,
+        )
+}
+
 @Composable
 fun FramesBrandMark(
     modifier: Modifier = Modifier,
-    size: Dp = 34.dp,
+    size: Dp = 32.dp,
 ) {
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        val pad = w * 0.04f
+        val pad = w * 0.03f
         drawRoundRect(
             brush = Brush.linearGradient(
-                colors = listOf(Color(0xFF283230), Color(0xFF101815)),
+                colors = listOf(Color(0xFF1C1F2E), Color(0xFF0D0E14)),
                 start = Offset(0f, 0f),
                 end = Offset(w, h),
             ),
             topLeft = Offset(pad, pad),
             size = Size(w - pad * 2, h - pad * 2),
-            cornerRadius = CornerRadius(w * 0.28f, w * 0.28f),
+            cornerRadius = CornerRadius(w * 0.26f, w * 0.26f),
         )
         drawRoundRect(
-            color = Color.White.copy(alpha = 0.88f),
-            topLeft = Offset(w * 0.2f, h * 0.2f),
-            size = Size(w * 0.6f, h * 0.6f),
-            cornerRadius = CornerRadius(w * 0.14f, w * 0.14f),
-            style = Stroke(width = w * 0.055f),
+            color = Color.White.copy(alpha = 0.14f),
+            topLeft = Offset(pad, pad),
+            size = Size(w - pad * 2, h - pad * 2),
+            cornerRadius = CornerRadius(w * 0.26f, w * 0.26f),
+            style = Stroke(width = w * 0.04f),
         )
-        // Corner sprocket dots
-        val dotR = w * 0.032f
-        drawCircle(Color.White.copy(alpha = 0.8f), dotR, Offset(w * 0.28f, h * 0.28f))
-        drawCircle(Color.White.copy(alpha = 0.8f), dotR, Offset(w * 0.72f, h * 0.28f))
-        drawCircle(Color.White.copy(alpha = 0.8f), dotR, Offset(w * 0.28f, h * 0.72f))
-        drawCircle(Color.White.copy(alpha = 0.8f), dotR, Offset(w * 0.72f, h * 0.72f))
-
+        drawRoundRect(
+            color = Color(0xFFF7F8F8).copy(alpha = 0.72f),
+            topLeft = Offset(w * 0.21f, h * 0.21f),
+            size = Size(w * 0.58f, h * 0.58f),
+            cornerRadius = CornerRadius(w * 0.13f, w * 0.13f),
+            style = Stroke(width = w * 0.05f),
+        )
         val playPath = Path().apply {
-            moveTo(w * 0.42f, h * 0.34f)
+            moveTo(w * 0.43f, h * 0.35f)
             lineTo(w * 0.67f, h * 0.5f)
-            lineTo(w * 0.42f, h * 0.66f)
+            lineTo(w * 0.43f, h * 0.65f)
             close()
         }
-        drawPath(playPath, color = BurntOrange)
+        drawPath(playPath, color = Color(0xFF7170FF))
     }
 }
 
@@ -185,7 +216,7 @@ fun VideoPosterArt(
                 ImageRequest.Builder(context)
                     .data(File(thumbPath))
                     .size(if (isHero) 960 else 480, if (isHero) 540 else 270)
-                    .crossfade(160)
+                    .crossfade(140)
                     .allowHardware(true)
                     .build()
             }
@@ -213,14 +244,14 @@ fun VideoPosterArt(
                     Icon(
                         imageVector = Icons.Rounded.Movie,
                         contentDescription = null,
-                        tint = OnPosterPrimary.copy(alpha = 0.35f),
-                        modifier = Modifier.size(22.dp),
+                        tint = OnPosterPrimary.copy(alpha = 0.34f),
+                        modifier = Modifier.size(20.dp),
                     )
                     Text(
                         text = video.format,
                         style = MaterialTheme.typography.labelSmall.copy(
-                            color = OnPosterPrimary.copy(alpha = 0.6f),
-                            letterSpacing = 1.5.sp,
+                            color = OnPosterPrimary.copy(alpha = 0.56f),
+                            letterSpacing = 1.4.sp,
                         ),
                     )
                 }
@@ -230,7 +261,7 @@ fun VideoPosterArt(
 }
 
 /**
- * Clean docked translucent bottom navigation bar (Apple TV / Infuse Dark style).
+ * OpenDesign Linear-inspired docked translucent navigation bar with hairline top rule.
  */
 @Composable
 fun FloatingBottomNavBar(
@@ -275,16 +306,21 @@ fun FloatingBottomNavBar(
                         animationSpec = spring(stiffness = Spring.StiffnessMedium),
                         label = "navPillBg",
                     )
-                    val contentTint by animateColorAsState(
-                        targetValue = if (isSelected) BurntOrange else EspressoMuted,
+                    val iconTint by animateColorAsState(
+                        targetValue = if (isSelected) BurntOrangeBright else EspressoMuted,
                         animationSpec = spring(stiffness = Spring.StiffnessMedium),
-                        label = "navContentTint",
+                        label = "navIconTint",
+                    )
+                    val textColor by animateColorAsState(
+                        targetValue = if (isSelected) EspressoInk else EspressoMuted,
+                        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                        label = "navLabelTint",
                     )
 
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable { onSelectTab(tab) }
                             .padding(vertical = 4.dp)
                             .testTag("nav_tab_${tab.name.lowercase()}"),
@@ -293,26 +329,29 @@ fun FloatingBottomNavBar(
                     ) {
                         Box(
                             modifier = Modifier
-                                .width(52.dp)
-                                .height(30.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(pillColor),
+                                .width(48.dp)
+                                .height(28.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(pillColor)
+                                .let {
+                                    if (isSelected) it.border(0.75.dp, BurntOrange.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
+                                    else it
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = if (isSelected) icons.first else icons.second,
                                 contentDescription = label,
-                                tint = contentTint,
-                                modifier = Modifier.size(21.dp),
+                                tint = iconTint,
+                                modifier = Modifier.size(19.dp),
                             )
                         }
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                color = contentTint,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                color = textColor,
                                 fontSize = 10.5.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                letterSpacing = 0.1.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                             ),
                             maxLines = 1,
                         )
@@ -324,7 +363,7 @@ fun FloatingBottomNavBar(
 }
 
 /**
- * Clean 16:9 widescreen video hero card (Apple TV / Infuse style).
+ * Runway × Linear 16:9 widescreen hero card with crisp telemetry and primary indigo CTA.
  */
 @Composable
 fun FeaturedVideoCard(
@@ -334,12 +373,12 @@ fun FeaturedVideoCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         color = PaperElevated,
         border = BorderStroke(0.75.dp, WarmSand),
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onDetailClick() }
+            .pressableScale(onClick = onDetailClick)
             .testTag("featured_card_${video.format.lowercase()}"),
     ) {
         Column {
@@ -347,7 +386,7 @@ fun FeaturedVideoCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
+                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
             ) {
                 VideoPosterArt(video = video, isHero = true, modifier = Modifier.fillMaxSize())
 
@@ -356,18 +395,18 @@ fun FeaturedVideoCard(
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                0.52f to Color.Transparent,
-                                1f to Color.Black.copy(alpha = 0.78f),
+                                0f to Color.Black.copy(alpha = 0.25f),
+                                0.45f to Color.Transparent,
+                                1f to Color.Black.copy(alpha = 0.82f),
                             )
                         )
                 )
 
-                // Top-left format & resolution badge
+                // Top-left crisp telemetry badge
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(6.dp),
                     color = FrostedEspresso,
-                    border = BorderStroke(0.5.dp, FrostedEspressoBorder),
+                    border = BorderStroke(0.75.dp, FrostedEspressoBorder),
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(12.dp),
@@ -375,7 +414,7 @@ fun FeaturedVideoCard(
                     val label = buildList {
                         add(video.format)
                         if (video.height > 0) add(VideoFormatUtils.formatResolutionBadge(video.width, video.height))
-                    }.joinToString(" • ")
+                    }.joinToString(" · ")
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelSmall.copy(color = OnPosterPrimary),
@@ -383,14 +422,14 @@ fun FeaturedVideoCard(
                     )
                 }
 
-                // Centered crisp Play button
+                // Centered translucent play trigger
                 Box(
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .size(56.dp)
+                        .size(54.dp)
                         .clip(CircleShape)
                         .background(FrostedEspresso)
-                        .border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape)
+                        .border(0.75.dp, Color.White.copy(alpha = 0.22f), CircleShape)
                         .clickable(onClick = onPlayClick),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -398,15 +437,16 @@ fun FeaturedVideoCard(
                         imageVector = Icons.Rounded.PlayArrow,
                         contentDescription = "Play ${video.title}",
                         tint = OnPosterPrimary,
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(28.dp),
                     )
                 }
 
-                // Bottom-right duration pill
+                // Bottom-right duration telemetry
                 if (video.durationMs > 0L) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
                         color = FrostedEspresso,
+                        border = BorderStroke(0.5.dp, FrostedEspressoBorder),
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(10.dp),
@@ -424,26 +464,26 @@ fun FeaturedVideoCard(
                     }
                 }
 
-                // Thin iOS Blue progress bar
+                // Clean progress bar
                 if (video.progressFraction > 0.01f) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(3.5.dp)
-                            .background(Color.White.copy(alpha = 0.28f)),
+                            .height(3.dp)
+                            .background(Color.White.copy(alpha = 0.22f)),
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(video.progressFraction)
-                                .height(3.5.dp)
-                                .background(BurntOrange),
+                                .height(3.dp)
+                                .background(BurntOrangeBright),
                         )
                     }
                 }
             }
 
-            // Crisp white metadata footer
+            // Metadata footer
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -454,25 +494,22 @@ fun FeaturedVideoCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = video.title,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            color = EspressoInk,
-                            fontWeight = FontWeight.SemiBold,
-                        ),
+                        style = MaterialTheme.typography.titleMedium.copy(color = EspressoInk),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(3.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         val details = buildList {
                             add(video.collection)
                             video.fileSizeBytes.takeIf { it > 0L }?.let { add(VideoFormatUtils.formatFileSize(it)) }
-                        }.joinToString(" • ")
+                        }.joinToString(" · ")
                         Text(
                             text = details,
-                            style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
+                            style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -484,13 +521,13 @@ fun FeaturedVideoCard(
                         }
                     }
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(12.dp))
                 Surface(
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(10.dp),
                     color = BurntOrange,
                     modifier = Modifier
-                        .height(48.dp)
-                        .padding(vertical = 6.dp)
+                        .height(38.dp)
+                        .clip(RoundedCornerShape(10.dp))
                         .clickable(onClick = onPlayClick),
                 ) {
                     Box(
@@ -499,7 +536,7 @@ fun FeaturedVideoCard(
                     ) {
                         Text(
                             text = if (video.hasResumeProgress) "Resume" else "Play",
-                            style = MaterialTheme.typography.labelLarge.copy(color = CinemaCharcoal),
+                            style = MaterialTheme.typography.labelLarge.copy(color = OnPosterPrimary),
                         )
                     }
                 }
@@ -521,9 +558,9 @@ fun VideoThumbnailCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressableScale(onClick = onClick)
             .testTag("poster_card"),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         color = PaperElevated,
         border = BorderStroke(0.75.dp, WarmSand),
     ) {
@@ -532,7 +569,7 @@ fun VideoThumbnailCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                    .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
             ) {
                 VideoPosterArt(video = video, modifier = Modifier.fillMaxSize())
 
@@ -548,13 +585,14 @@ fun VideoThumbnailCard(
                         )
                 )
 
-                // Top-left compact format tag
+                // Top-left format badge (6dp micro radius)
                 Surface(
                     shape = RoundedCornerShape(6.dp),
                     color = FrostedEspresso,
+                    border = BorderStroke(0.5.dp, FrostedEspressoBorder),
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(8.dp),
+                        .padding(7.dp),
                 ) {
                     Text(
                         text = video.format,
@@ -569,25 +607,28 @@ fun VideoThumbnailCard(
                 // Top-right favorite toggle
                 IconButton(
                     onClick = onFavoriteToggle,
-                    modifier = Modifier.align(Alignment.TopEnd),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(36.dp),
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(28.dp)
+                            .size(26.dp)
                             .clip(CircleShape)
-                            .background(FrostedEspresso),
+                            .background(FrostedEspresso)
+                            .border(0.5.dp, FrostedEspressoBorder, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = if (video.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             contentDescription = "Favorite",
-                            tint = if (video.isFavorite) BurntOrange else OnPosterPrimary,
-                            modifier = Modifier.size(15.dp),
+                            tint = if (video.isFavorite) BurntOrangeBright else OnPosterPrimary,
+                            modifier = Modifier.size(14.dp),
                         )
                     }
                 }
 
-                // Duration corner badge
+                // Bottom-right duration badge
                 if (video.durationMs > 0L) {
                     Surface(
                         shape = RoundedCornerShape(5.dp),
@@ -613,14 +654,14 @@ fun VideoThumbnailCard(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(3.dp)
-                            .background(Color.White.copy(alpha = 0.25f)),
+                            .height(2.5.dp)
+                            .background(Color.White.copy(alpha = 0.22f)),
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(video.progressFraction)
-                                .height(3.dp)
-                                .background(BurntOrange),
+                                .height(2.5.dp)
+                                .background(BurntOrangeBright),
                         )
                     }
                 }
@@ -636,15 +677,15 @@ fun VideoThumbnailCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(3.dp))
                 val subtitle = buildList {
                     if (video.height > 0) add(VideoFormatUtils.formatResolutionBadge(video.width, video.height))
                     if (video.fileSizeBytes > 0L) add(VideoFormatUtils.formatFileSize(video.fileSizeBytes))
                     if (isEmpty()) add(video.collection)
-                }.joinToString(" • ")
+                }.joinToString(" · ")
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted, fontSize = 11.5.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted, fontSize = 10.sp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -664,8 +705,8 @@ fun VideoListRow(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onDetailClick),
-        shape = RoundedCornerShape(16.dp),
+            .pressableScale(onClick = onDetailClick),
+        shape = RoundedCornerShape(12.dp),
         color = PaperElevated,
         border = BorderStroke(0.75.dp, WarmSand),
     ) {
@@ -678,9 +719,9 @@ fun VideoListRow(
         ) {
             Box(
                 modifier = Modifier
-                    .width(108.dp)
+                    .width(112.dp)
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable(onClick = onPlayClick),
             ) {
                 VideoPosterArt(video = video, modifier = Modifier.fillMaxSize())
@@ -689,7 +730,8 @@ fun VideoListRow(
                         .size(28.dp)
                         .align(Alignment.Center)
                         .clip(CircleShape)
-                        .background(FrostedEspresso),
+                        .background(FrostedEspresso)
+                        .border(0.5.dp, FrostedEspressoBorder, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -704,14 +746,14 @@ fun VideoListRow(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(3.dp)
-                            .background(Color.White.copy(alpha = 0.25f)),
+                            .height(2.5.dp)
+                            .background(Color.White.copy(alpha = 0.22f)),
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(video.progressFraction)
-                                .height(3.dp)
-                                .background(BurntOrange),
+                                .height(2.5.dp)
+                                .background(BurntOrangeBright),
                         )
                     }
                 }
@@ -720,7 +762,10 @@ fun VideoListRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = video.title,
-                    style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk),
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        color = EspressoInk,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -736,7 +781,7 @@ fun VideoListRow(
                         Text(
                             text = video.format,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                color = if (video.format == "MKV") BurntOrange else EspressoInk,
+                                color = if (video.format == "MKV") BurntOrangeBright else EspressoInk,
                                 fontSize = 9.5.sp,
                             ),
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -750,19 +795,19 @@ fun VideoListRow(
                     }
                     if (video.durationMs > 0L) {
                         Text(
-                            text = "• ${VideoFormatUtils.formatDuration(video.durationMs)}",
+                            text = "· ${VideoFormatUtils.formatDuration(video.durationMs)}",
                             style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
                         )
                     }
                 }
                 if (video.fileSizeBytes > 0L || video.videoCodec != null) {
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         text = listOfNotNull(
                             video.videoCodec,
                             video.fileSizeBytes.takeIf { it > 0 }?.let(VideoFormatUtils::formatFileSize),
-                        ).joinToString(" • "),
-                        style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
+                        ).joinToString(" · "),
+                        style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted, fontSize = 10.sp),
                         maxLines = 1,
                     )
                 }
@@ -772,8 +817,8 @@ fun VideoListRow(
                 Icon(
                     imageVector = if (video.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                     contentDescription = "Toggle favorite",
-                    tint = if (video.isFavorite) BurntOrange else EspressoMuted,
-                    modifier = Modifier.size(20.dp),
+                    tint = if (video.isFavorite) BurntOrangeBright else EspressoMuted,
+                    modifier = Modifier.size(19.dp),
                 )
             }
         }
@@ -793,7 +838,7 @@ fun EditorialEmptyState(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         color = PaperElevated,
         border = BorderStroke(0.75.dp, WarmSand),
     ) {
@@ -805,22 +850,23 @@ fun EditorialEmptyState(
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(BurntOrangeContainer),
+                    .size(54.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(BurntOrangeContainer)
+                    .border(0.75.dp, BurntOrange.copy(alpha = 0.4f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = BurntOrange,
-                    modifier = Modifier.size(28.dp),
+                    tint = BurntOrangeBright,
+                    modifier = Modifier.size(26.dp),
                 )
             }
             Spacer(Modifier.height(16.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge.copy(color = EspressoInk),
+                style = MaterialTheme.typography.headlineSmall.copy(color = EspressoInk),
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(6.dp))
@@ -833,14 +879,14 @@ fun EditorialEmptyState(
                 Spacer(Modifier.height(22.dp))
                 Button(
                     onClick = onPrimaryAction,
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BurntOrange,
-                        contentColor = CinemaCharcoal,
+                        contentColor = OnPosterPrimary,
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(46.dp)
                         .testTag("empty_primary_button"),
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -852,12 +898,12 @@ fun EditorialEmptyState(
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(
                     onClick = onSecondaryAction,
-                    shape = RoundedCornerShape(50),
-                    border = BorderStroke(1.dp, WarmHairline),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(0.75.dp, WarmHairline),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = EspressoInk),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(46.dp)
                         .testTag("empty_secondary_button"),
                 ) {
                     Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -882,17 +928,17 @@ fun AddStreamDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = PaperElevated,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         title = {
             Text(
-                text = "Open Stream URL",
-                style = MaterialTheme.typography.titleLarge.copy(color = EspressoInk),
+                text = "Open stream URL",
+                style = MaterialTheme.typography.headlineSmall.copy(color = EspressoInk),
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Paste a direct MP4, MKV, WebM, HLS (.m3u8), or DASH (.mpd) link to play or save it.",
+                    text = "Paste a direct MP4, MKV, WebM, HLS (.m3u8), or DASH (.mpd) link.",
                     style = MaterialTheme.typography.bodyMedium.copy(color = EspressoMuted),
                 )
                 OutlinedTextField(
@@ -902,12 +948,14 @@ fun AddStreamDialog(
                     placeholder = { Text("https://example.com/video.mkv") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = BurntOrange,
+                        focusedBorderColor = BurntOrangeBright,
                         unfocusedBorderColor = WarmHairline,
-                        focusedLabelColor = BurntOrange,
-                        cursorColor = BurntOrange,
+                        focusedLabelColor = BurntOrangeBright,
+                        cursorColor = BurntOrangeBright,
+                        focusedTextColor = EspressoInk,
+                        unfocusedTextColor = EspressoInk,
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("stream_url_input"),
@@ -918,12 +966,14 @@ fun AddStreamDialog(
                     label = { Text("Title (optional)") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = BurntOrange,
+                        focusedBorderColor = BurntOrangeBright,
                         unfocusedBorderColor = WarmHairline,
-                        focusedLabelColor = BurntOrange,
-                        cursorColor = BurntOrange,
+                        focusedLabelColor = BurntOrangeBright,
+                        cursorColor = BurntOrangeBright,
+                        focusedTextColor = EspressoInk,
+                        unfocusedTextColor = EspressoInk,
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(
@@ -937,7 +987,7 @@ fun AddStreamDialog(
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "Hardware & FFmpeg software decoding enabled",
+                        text = "Hardware & FFmpeg decoding enabled",
                         style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
                     )
                 }
@@ -947,14 +997,14 @@ fun AddStreamDialog(
             Button(
                 onClick = { onAddStream(trimmed, title, true) },
                 enabled = isValid,
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BurntOrange,
-                    contentColor = CinemaCharcoal,
+                    contentColor = OnPosterPrimary,
                 ),
                 modifier = Modifier.testTag("confirm_stream_play_button"),
             ) {
-                Text("Play Now")
+                Text("Play now")
             }
         },
         dismissButton = {
@@ -964,7 +1014,7 @@ fun AddStreamDialog(
                 }
                 if (isValid) {
                     TextButton(onClick = { onAddStream(trimmed, title, false) }) {
-                        Text("Save Only", color = EspressoInk)
+                        Text("Save", color = EspressoInk)
                     }
                 }
             }

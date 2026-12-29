@@ -57,11 +57,13 @@ import com.example.data.model.SubtitleStylePrefs
 import com.example.data.model.SubtitleTrackOption
 import com.example.data.model.VideoFormatUtils
 import com.example.ui.theme.BurntOrange
+import com.example.ui.theme.BurntOrangeBright
 import com.example.ui.theme.BurntOrangeContainer
 import com.example.ui.theme.CreamSurface
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
-import com.example.ui.theme.IvoryCanvas
+import com.example.ui.theme.IvorySubtle
+import com.example.ui.theme.OnPosterPrimary
 import com.example.ui.theme.PaperElevated
 import com.example.ui.theme.PlayfairDisplayFamily
 import com.example.ui.theme.TerracottaRose
@@ -92,8 +94,8 @@ fun TracksAndSubtitlesSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = IvoryCanvas,
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        containerColor = IvorySubtle,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         Column(
             modifier = Modifier
@@ -110,11 +112,8 @@ fun TracksAndSubtitlesSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Audio & Subtitles",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = PlayfairDisplayFamily,
-                        color = EspressoInk,
-                    ),
+                    "Audio & subtitles",
+                    style = MaterialTheme.typography.headlineMedium.copy(color = EspressoInk),
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Rounded.Close, contentDescription = "Close", tint = EspressoInk)
@@ -123,15 +122,15 @@ fun TracksAndSubtitlesSheet(
 
             // Audio Tracks
             Surface(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = PaperElevated,
-                border = BorderStroke(1.dp, WarmSand),
+                border = BorderStroke(0.75.dp, WarmSand),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = BurntOrange, modifier = Modifier.size(18.dp))
-                        Text("Audio Tracks (${audioTracks.size})", style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk))
+                        Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = BurntOrangeBright, modifier = Modifier.size(18.dp))
+                        Text("Audio tracks (${audioTracks.size})", style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk))
                     }
                     if (audioTracks.isEmpty()) {
                         Text("No separate audio tracks detected.", style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted))
@@ -150,9 +149,9 @@ fun TracksAndSubtitlesSheet(
 
             // Subtitles Section
             Surface(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = PaperElevated,
-                border = BorderStroke(1.dp, WarmSand),
+                border = BorderStroke(0.75.dp, WarmSand),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -162,13 +161,13 @@ fun TracksAndSubtitlesSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Rounded.Subtitles, contentDescription = null, tint = BurntOrange, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Subtitles, contentDescription = null, tint = BurntOrangeBright, modifier = Modifier.size(18.dp))
                             Text("Subtitles", style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk))
                         }
                         TextButton(onClick = onLoadExternalSub, modifier = Modifier.testTag("load_external_sub_button")) {
-                            Icon(Icons.Rounded.UploadFile, contentDescription = null, tint = BurntOrange, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.UploadFile, contentDescription = null, tint = BurntOrangeBright, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Import SRT/ASS/VTT", color = BurntOrange)
+                            Text("Import SRT/ASS/VTT", color = BurntOrangeBright)
                         }
                     }
 
@@ -253,7 +252,11 @@ fun TracksAndSubtitlesSheet(
                         value = subtitleStyle.fontSizeSp,
                         onValueChange = { onSubtitleStyleChange(subtitleStyle.copy(fontSizeSp = it)) },
                         valueRange = 14f..34f,
-                        colors = SliderDefaults.colors(thumbColor = BurntOrange, activeTrackColor = BurntOrange),
+                        colors = SliderDefaults.colors(
+                            thumbColor = BurntOrangeBright,
+                            activeTrackColor = BurntOrangeBright,
+                            inactiveTrackColor = CreamSurface,
+                        ),
                     )
 
                     Row(
@@ -302,22 +305,22 @@ private fun TrackOptionRow(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        color = if (selected) BurntOrange else EspressoInk,
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
-                )
-            }
-            if (selected) {
-                Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = BurntOrange)
-            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = if (selected) EspressoInk else EspressoInk,
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
+            )
+        }
+        if (selected) {
+            Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = BurntOrangeBright)
+        }
         }
     }
 }
@@ -351,8 +354,8 @@ fun PlaybackSpeedSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = IvoryCanvas,
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        containerColor = IvorySubtle,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         Column(
             modifier = Modifier
@@ -367,15 +370,12 @@ fun PlaybackSpeedSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Playback Speed",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = PlayfairDisplayFamily,
-                        color = EspressoInk,
-                    ),
+                    "Playback speed",
+                    style = MaterialTheme.typography.headlineMedium.copy(color = EspressoInk),
                 )
                 Text(
                     VideoFormatUtils.formatSpeed(currentSpeed),
-                    style = MaterialTheme.typography.headlineSmall.copy(color = BurntOrange),
+                    style = MaterialTheme.typography.headlineSmall.copy(color = BurntOrangeBright),
                 )
             }
             Spacer(Modifier.height(14.dp))
@@ -391,7 +391,11 @@ fun PlaybackSpeedSheet(
                     value = currentSpeed,
                     onValueChange = onSelectSpeed,
                     valueRange = 0.25f..3.0f,
-                    colors = SliderDefaults.colors(thumbColor = BurntOrange, activeTrackColor = BurntOrange),
+                    colors = SliderDefaults.colors(
+                        thumbColor = BurntOrangeBright,
+                        activeTrackColor = BurntOrangeBright,
+                        inactiveTrackColor = CreamSurface,
+                    ),
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = { onSelectSpeed((currentSpeed + 0.1f).coerceAtMost(3.0f)) }) {
@@ -405,19 +409,19 @@ fun PlaybackSpeedSheet(
                         rowItems.forEach { spd ->
                             val selected = kotlin.math.abs(currentSpeed - spd) < 0.03f
                             Surface(
-                                shape = RoundedCornerShape(50),
-                                color = if (selected) EspressoInk else PaperElevated,
-                                border = BorderStroke(1.dp, if (selected) EspressoInk else WarmSand),
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (selected) BurntOrange else PaperElevated,
+                                border = BorderStroke(0.75.dp, if (selected) BurntOrangeBright else WarmSand),
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(48.dp)
+                                    .height(44.dp)
                                     .clickable { onSelectSpeed(spd) },
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(
                                         VideoFormatUtils.formatSpeed(spd),
                                         style = MaterialTheme.typography.labelLarge.copy(
-                                            color = if (selected) PaperElevated else EspressoInk,
+                                            color = if (selected) OnPosterPrimary else EspressoInk,
                                         ),
                                     )
                                 }
@@ -449,8 +453,8 @@ fun VideoInfoSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = IvoryCanvas,
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        containerColor = IvorySubtle,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         Column(
             modifier = Modifier
@@ -462,16 +466,13 @@ fun VideoInfoSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Video Information",
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontFamily = PlayfairDisplayFamily,
-                    color = EspressoInk,
-                ),
+                "Video information",
+                style = MaterialTheme.typography.headlineMedium.copy(color = EspressoInk),
             )
             Surface(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = PaperElevated,
-                border = BorderStroke(1.dp, WarmSand),
+                border = BorderStroke(0.75.dp, WarmSand),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -487,7 +488,7 @@ fun VideoInfoSheet(
                     InfoLine("Subtitles", "${subtitleTracks.size} embedded" + if (!video.externalSubtitleName.isNullOrBlank()) " + 1 ext" else "")
                 }
             }
-            Text("Active Decoder Engine", style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk))
+            Text("Active decoder engine", style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DecoderMode.entries.forEach { mode ->
                     TrackOptionRow(
@@ -500,9 +501,12 @@ fun VideoInfoSheet(
             }
             Button(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = EspressoInk),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = BurntOrange,
+                    contentColor = OnPosterPrimary,
+                ),
+                modifier = Modifier.fillMaxWidth().height(46.dp),
             ) { Text("Done") }
         }
     }

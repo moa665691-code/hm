@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,12 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteSweep
@@ -54,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
@@ -65,7 +65,9 @@ import com.example.data.model.DecoderMode
 import com.example.data.model.SubtitleEdgeStyle
 import com.example.data.model.SubtitleStylePrefs
 import com.example.data.model.VideoFormatUtils
+import com.example.ui.components.pressableScale
 import com.example.ui.theme.BurntOrange
+import com.example.ui.theme.BurntOrangeBright
 import com.example.ui.theme.BurntOrangeContainer
 import com.example.ui.theme.BurntOrangeSoft
 import com.example.ui.theme.CinemaCharcoal
@@ -74,9 +76,10 @@ import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
 import com.example.ui.theme.FrostedEspressoStrong
 import com.example.ui.theme.IvoryCanvas
+import com.example.ui.theme.OnPosterPrimary
 import com.example.ui.theme.PaperElevated
-import com.example.ui.theme.PlayfairDisplayFamily
 import com.example.ui.theme.TerracottaRose
+import com.example.ui.theme.WarmHairline
 import com.example.ui.theme.WarmSand
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,14 +117,14 @@ fun SettingsScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Studio Settings",
+                            text = "Settings",
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 color = EspressoInk,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                             ),
                         )
                         Text(
-                            text = "$totalVideos videos indexed • ${VideoFormatUtils.formatFileSize(totalBytes)}",
+                            text = "$totalVideos video${if (totalVideos == 1) "" else "s"} · ${VideoFormatUtils.formatFileSize(totalBytes)}",
                             style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
                         )
                     }
@@ -137,247 +140,260 @@ fun SettingsScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-
-        // Decoder Engine Card (Media3 + FFmpeg)
-        item {
-            SettingsCard(title = "Decoding Engine", icon = Icons.Rounded.Memory) {
-                DecoderMode.entries.forEach { mode ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable { onDecoderModeChange(mode) }
-                            .padding(vertical = 8.dp, horizontal = 4.dp)
-                            .testTag("decoder_mode_${mode.name.lowercase()}"),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(
-                            selected = preferences.decoderMode == mode,
-                            onClick = { onDecoderModeChange(mode) },
-                            colors = RadioButtonDefaults.colors(selectedColor = BurntOrange),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Column {
-                            Text(mode.label, style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk))
-                            Text(mode.description, style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted))
-                        }
-                    }
-                }
-            }
-        }
-
-        // Playback Controls Card
-        item {
-            SettingsCard(title = "Playback Behavior") {
-                ToggleRow(
-                    title = "Auto-play next video",
-                    subtitle = "Advance automatically through library or playlist queue",
-                    checked = preferences.autoPlayNext,
-                    onCheckedChange = onAutoPlayChange,
-                )
-                HorizontalDivider(color = WarmSand)
-                ToggleRow(
-                    title = "Resume where left off",
-                    subtitle = "Automatically seek to saved position on open",
-                    checked = preferences.resumeAutomatically,
-                    onCheckedChange = onResumeAutoChange,
-                )
-                HorizontalDivider(color = WarmSand)
-                ToggleRow(
-                    title = "Remember playback speed",
-                    subtitle = "Keep last used speed (${VideoFormatUtils.formatSpeed(preferences.defaultSpeed)}) across sessions",
-                    checked = preferences.rememberSpeed,
-                    onCheckedChange = onRememberSpeedChange,
-                )
-                HorizontalDivider(color = WarmSand)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Skip Interval (${preferences.defaultSkipSeconds}s)",
-                    style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk),
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(5, 10, 15, 30).forEach { sec ->
-                        val selected = preferences.defaultSkipSeconds == sec
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (selected) BurntOrangeContainer else CreamSurface,
-                            border = BorderStroke(1.dp, if (selected) BurntOrange else WarmSand),
+            // Decoder Engine Card (Media3 + FFmpeg)
+            item {
+                SettingsCard(title = "Decoding engine", icon = Icons.Rounded.Memory) {
+                    DecoderMode.entries.forEach { mode ->
+                        Row(
                             modifier = Modifier
-                                .height(40.dp)
-                                .clip(RoundedCornerShape(50))
-                                .clickable { onSkipSecondsChange(sec) },
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { onDecoderModeChange(mode) }
+                                .padding(vertical = 8.dp, horizontal = 4.dp)
+                                .testTag("decoder_mode_${mode.name.lowercase()}"),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                            ) {
-                                Text(
-                                    text = "${sec}s",
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        color = if (selected) BurntOrange else EspressoInk,
-                                    ),
-                                )
+                            RadioButton(
+                                selected = preferences.decoderMode == mode,
+                                onClick = { onDecoderModeChange(mode) },
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = BurntOrangeBright,
+                                    unselectedColor = EspressoMuted,
+                                ),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Column {
+                                Text(mode.label, style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk))
+                                Text(mode.description, style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted))
                             }
                         }
                     }
                 }
             }
-        }
 
-        // Subtitle Appearance Card with live preview
-        item {
-            val sub = preferences.subtitleStyle
-            SettingsCard(title = "Subtitle Styling", icon = Icons.Rounded.Subtitles) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(78.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(CinemaCharcoal),
-                    contentAlignment = Alignment.BottomCenter,
-                ) {
+            // Playback Controls Card
+            item {
+                SettingsCard(title = "Playback behavior") {
+                    ToggleRow(
+                        title = "Auto-play next video",
+                        subtitle = "Advance automatically through library or playlist queue",
+                        checked = preferences.autoPlayNext,
+                        onCheckedChange = onAutoPlayChange,
+                    )
+                    HorizontalDivider(color = WarmSand)
+                    ToggleRow(
+                        title = "Resume where left off",
+                        subtitle = "Seek to saved timestamp when reopening a video",
+                        checked = preferences.resumeAutomatically,
+                        onCheckedChange = onResumeAutoChange,
+                    )
+                    HorizontalDivider(color = WarmSand)
+                    ToggleRow(
+                        title = "Remember playback speed",
+                        subtitle = "Keep last speed (${VideoFormatUtils.formatSpeed(preferences.defaultSpeed)}) across sessions",
+                        checked = preferences.rememberSpeed,
+                        onCheckedChange = onRememberSpeedChange,
+                    )
+                    HorizontalDivider(color = WarmSand)
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "Skip interval (${preferences.defaultSkipSeconds}s)",
+                        style = MaterialTheme.typography.titleSmall.copy(color = EspressoInk),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(5, 10, 15, 30).forEach { sec ->
+                            val selected = preferences.defaultSkipSeconds == sec
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (selected) BurntOrangeContainer else CreamSurface,
+                                border = BorderStroke(0.75.dp, if (selected) BurntOrangeBright else WarmSand),
+                                modifier = Modifier
+                                    .height(36.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { onSkipSecondsChange(sec) },
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                ) {
+                                    Text(
+                                        text = "${sec}s",
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            color = if (selected) EspressoInk else EspressoMuted,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Subtitle Appearance Card with live preview
+            item {
+                val sub = preferences.subtitleStyle
+                SettingsCard(title = "Subtitle styling", icon = Icons.Rounded.Subtitles) {
                     Box(
                         modifier = Modifier
-                            .padding(bottom = 14.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color.Black.copy(alpha = sub.bgOpacity))
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            text = "Every frame tells a quiet story.",
-                            fontSize = sub.fontSizeSp.sp,
-                            color = Color(sub.colorArgb),
-                            fontWeight = FontWeight.Medium,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "Text Size (${sub.fontSizeSp.toInt()} sp)",
-                    style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
-                )
-                Slider(
-                    value = sub.fontSizeSp,
-                    onValueChange = { onSubtitleStyleChange(sub.copy(fontSizeSp = it)) },
-                    valueRange = 14f..32f,
-                    colors = SliderDefaults.colors(thumbColor = BurntOrange, activeTrackColor = BurntOrange),
-                )
-                Text(
-                    "Background Opacity (${(sub.bgOpacity * 100).toInt()}%)",
-                    style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
-                )
-                Slider(
-                    value = sub.bgOpacity,
-                    onValueChange = { onSubtitleStyleChange(sub.copy(bgOpacity = it)) },
-                    valueRange = 0f..0.95f,
-                    colors = SliderDefaults.colors(thumbColor = BurntOrange, activeTrackColor = BurntOrange),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SubtitleEdgeStyle.entries.forEach { edge ->
-                        val selected = sub.edgeStyle == edge
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (selected) BurntOrangeContainer else CreamSurface,
-                            modifier = Modifier
-                                .height(48.dp)
-                                .padding(vertical = 4.dp)
-                                .clickable { onSubtitleStyleChange(sub.copy(edgeStyle = edge)) },
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.padding(horizontal = 12.dp),
-                            ) {
-                                Text(
-                                    edge.label,
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        color = if (selected) BurntOrange else EspressoInk,
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Audio Equalizer launcher
-        item {
-            Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = BurntOrangeContainer,
-                border = BorderStroke(1.dp, BurntOrangeSoft),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpenEqualizer)
-                    .testTag("settings_open_eq_button"),
-            ) {
-                Row(
-                    modifier = Modifier.padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            .fillMaxWidth()
+                            .height(78.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(CinemaCharcoal)
+                            .border(0.75.dp, WarmSand, RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.BottomCenter,
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(BurntOrange),
-                            contentAlignment = Alignment.Center,
+                                .padding(bottom = 14.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color.Black.copy(alpha = sub.bgOpacity))
+                                .padding(horizontal = 12.dp, vertical = 4.dp),
                         ) {
-                            Icon(Icons.Rounded.Equalizer, contentDescription = null, tint = CinemaCharcoal)
-                        }
-                        Column {
-                            Text("7-Band Audio Equalizer", style = MaterialTheme.typography.titleMedium.copy(color = EspressoInk))
-                            Text("Bass boost & custom cinema presets", style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted))
+                            Text(
+                                text = "Every frame tells a quiet story.",
+                                fontSize = sub.fontSizeSp.sp,
+                                color = Color(sub.colorArgb),
+                                fontWeight = FontWeight.Medium,
+                            )
                         }
                     }
-                    Text("Open", style = MaterialTheme.typography.labelLarge.copy(color = BurntOrange))
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "Text size (${sub.fontSizeSp.toInt()} sp)",
+                        style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
+                    )
+                    Slider(
+                        value = sub.fontSizeSp,
+                        onValueChange = { onSubtitleStyleChange(sub.copy(fontSizeSp = it)) },
+                        valueRange = 14f..32f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = BurntOrangeBright,
+                            activeTrackColor = BurntOrangeBright,
+                            inactiveTrackColor = CreamSurface,
+                        ),
+                    )
+                    Text(
+                        "Background opacity (${(sub.bgOpacity * 100).toInt()}%)",
+                        style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted),
+                    )
+                    Slider(
+                        value = sub.bgOpacity,
+                        onValueChange = { onSubtitleStyleChange(sub.copy(bgOpacity = it)) },
+                        valueRange = 0f..0.95f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = BurntOrangeBright,
+                            activeTrackColor = BurntOrangeBright,
+                            inactiveTrackColor = CreamSurface,
+                        ),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SubtitleEdgeStyle.entries.forEach { edge ->
+                            val selected = sub.edgeStyle == edge
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (selected) BurntOrangeContainer else CreamSurface,
+                                border = BorderStroke(0.75.dp, if (selected) BurntOrangeBright else WarmSand),
+                                modifier = Modifier
+                                    .height(36.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { onSubtitleStyleChange(sub.copy(edgeStyle = edge)) },
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                ) {
+                                    Text(
+                                        edge.label,
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            color = if (selected) EspressoInk else EspressoMuted,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
-        }
 
-        // External Keyboard Shortcuts reference card
-        item {
-            SettingsCard(title = "Keyboard Shortcuts", icon = Icons.Rounded.Keyboard) {
-                ShortcutRow("Space / K", "Play / Pause")
-                ShortcutRow("← / →  or  J / L", "Seek backward / forward")
-                ShortcutRow("↑ / ↓", "Volume up / down")
-                ShortcutRow(", / .", "Previous / Next frame")
-                ShortcutRow("[ / ]", "Decrease / Increase speed")
-                ShortcutRow("A / B", "Set A–B repeat points")
-                ShortcutRow("C / M", "Toggle subtitles / Mute")
-                ShortcutRow("F / P", "Fullscreen / Picture-in-Picture")
-            }
-        }
-
-        // Clear History
-        item {
-            Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = PaperElevated,
-                border = BorderStroke(1.dp, WarmSand),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showClearConfirm = true }
-                    .testTag("clear_history_button"),
-            ) {
-                Row(
-                    modifier = Modifier.padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+            // Audio Equalizer launcher
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = BurntOrangeContainer,
+                    border = BorderStroke(0.75.dp, BurntOrangeSoft),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pressableScale(onClick = onOpenEqualizer)
+                        .testTag("settings_open_eq_button"),
                 ) {
-                    Icon(Icons.Rounded.DeleteSweep, contentDescription = null, tint = TerracottaRose)
-                    Column {
-                        Text("Clear Playback History", style = MaterialTheme.typography.titleSmall.copy(color = TerracottaRose))
-                        Text("Resets watch progress and play counts without deleting files", style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted))
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(BurntOrange),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Rounded.Equalizer, contentDescription = null, tint = OnPosterPrimary)
+                            }
+                            Column {
+                                Text("7-band audio equalizer", style = MaterialTheme.typography.titleMedium.copy(color = EspressoInk))
+                                Text("Bass boost & custom cinema presets", style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted))
+                            }
+                        }
+                        Text("Open", style = MaterialTheme.typography.labelLarge.copy(color = BurntOrangeBright))
                     }
                 }
             }
-        }
+
+            // External Keyboard Shortcuts (Raycast-style physical keycaps)
+            item {
+                SettingsCard(title = "Keyboard shortcuts", icon = Icons.Rounded.Keyboard) {
+                    ShortcutRow("Space / K", "Play / Pause")
+                    ShortcutRow("← / →  or  J / L", "Seek backward / forward")
+                    ShortcutRow("↑ / ↓", "Volume up / down")
+                    ShortcutRow(", / .", "Previous / Next frame")
+                    ShortcutRow("[ / ]", "Decrease / Increase speed")
+                    ShortcutRow("A / B", "Set A–B repeat points")
+                    ShortcutRow("C / M", "Toggle subtitles / Mute")
+                    ShortcutRow("F / P", "Fullscreen / Picture-in-Picture")
+                }
+            }
+
+            // Clear History
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = PaperElevated,
+                    border = BorderStroke(0.75.dp, WarmSand),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pressableScale { showClearConfirm = true }
+                        .testTag("clear_history_button"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(Icons.Rounded.DeleteSweep, contentDescription = null, tint = TerracottaRose)
+                        Column {
+                            Text("Clear playback history", style = MaterialTheme.typography.titleSmall.copy(color = TerracottaRose))
+                            Text("Resets watch progress and play counts without deleting files", style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted))
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -385,11 +401,11 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
             containerColor = PaperElevated,
-            shape = RoundedCornerShape(26.dp),
-            title = { Text("Clear History?", style = MaterialTheme.typography.headlineMedium) },
+            shape = RoundedCornerShape(20.dp),
+            title = { Text("Clear history?", style = MaterialTheme.typography.headlineSmall.copy(color = EspressoInk)) },
             text = {
                 Text(
-                    "All resume positions and play counts will be reset to zero. Your imported videos and playlists stay untouched.",
+                    "All resume positions and play counts will reset to zero. Your videos and playlists stay untouched.",
                     style = MaterialTheme.typography.bodyMedium.copy(color = EspressoMuted),
                 )
             },
@@ -399,8 +415,11 @@ fun SettingsScreen(
                         onClearHistory()
                         showClearConfirm = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = TerracottaRose),
-                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = TerracottaRose,
+                        contentColor = OnPosterPrimary,
+                    ),
+                    shape = RoundedCornerShape(10.dp),
                 ) { Text("Clear") }
             },
             dismissButton = {
@@ -417,22 +436,22 @@ private fun SettingsCard(
     content: @Composable () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(16.dp),
         color = PaperElevated,
-        border = BorderStroke(1.dp, WarmSand),
+        border = BorderStroke(0.75.dp, WarmSand),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (icon != null) {
-                    Icon(icon, contentDescription = null, tint = BurntOrange, modifier = Modifier.size(18.dp))
+                    Icon(icon, contentDescription = null, tint = BurntOrangeBright, modifier = Modifier.size(18.dp))
                 }
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(color = EspressoInk, fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleMedium.copy(color = EspressoInk),
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -463,8 +482,11 @@ private fun ToggleRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = CinemaCharcoal,
+                checkedThumbColor = OnPosterPrimary,
                 checkedTrackColor = BurntOrange,
+                uncheckedThumbColor = EspressoMuted,
+                uncheckedTrackColor = CreamSurface,
+                uncheckedBorderColor = WarmHairline,
             ),
         )
     }
@@ -475,18 +497,24 @@ private fun ShortcutRow(keys: String, action: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 5.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = CreamSurface,
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color(0xFF1F2129), Color(0xFF14151B)),
+                    ),
+                )
+                .border(0.75.dp, WarmHairline, RoundedCornerShape(6.dp))
+                .padding(horizontal = 9.dp, vertical = 4.dp),
         ) {
             Text(
                 text = keys,
                 style = MaterialTheme.typography.labelSmall.copy(color = EspressoInk),
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
         Text(

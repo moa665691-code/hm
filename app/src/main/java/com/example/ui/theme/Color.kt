@@ -2,50 +2,50 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Apple TV / Infuse Dark Cinema Palette (Deep Charcoal #0E0E12 × Crisp Cyan-Blue Accent)
-val IvoryCanvas = Color(0xFF0E0E12)          // Deep charcoal primary canvas
-val IvorySubtle = Color(0xFF121218)          // Subtle secondary canvas layer
-val CreamSurface = Color(0xFF1D1D27)         // Chip, input & inactive pill fill
-val PaperElevated = Color(0xFF16161E)        // Elevated dark card & sheet surface
-val WarmSand = Color(0xFF262634)             // Refined hairline divider & card border
-val WarmHairline = Color(0xFF343446)         // Outlined borders
+// OpenDesign Precision Dark Cinema Palette (Linear × Raycast × Runway)
+val IvoryCanvas = Color(0xFF08090A)          // Obsidian void canvas (never flat #000000)
+val IvorySubtle = Color(0xFF0F1012)          // Docked chrome, panels & subtle surface layer
+val PaperElevated = Color(0xFF15161A)        // Elevated cards, sheets & dialogs
+val CreamSurface = Color(0xFF1C1E24)         // Chips, keycaps, input fills & inactive pills
+val WarmSand = Color(0xFF23252D)             // Hairline 0.75dp borders & dividers
+val WarmHairline = Color(0xFF323540)         // Outlined borders & active dividers
 
-val EspressoInk = Color(0xFFF5F5F8)          // Crisp off-white primary text/icons
-val EspressoDeep = Color(0xFFFFFFFF)         // Pure white highlight
-val EspressoMuted = Color(0xFF9E9EAC)        // Secondary cool graphite label
-val EspressoSoft = Color(0xFF6E6E7E)         // Subtle hint / placeholder
+val EspressoInk = Color(0xFFF7F8F8)          // Warm-crisp primary text (prevents halation)
+val EspressoDeep = Color(0xFFFFFFFF)         // Peak highlight white
+val EspressoMuted = Color(0xFFA0A5B2)        // Cool slate secondary text
+val EspressoSoft = Color(0xFF6B707D)         // Muted hints, timestamps & disabled labels
 
-val BurntOrange = Color(0xFF38BDF8)          // Infuse Sky-Blue primary accent
-val BurntOrangeBright = Color(0xFF67E8F9)    // Bright cyan highlight
-val BurntOrangeDeep = Color(0xFF0EA5E9)      // Pressed/deep sky-blue accent
-val BurntOrangeContainer = Color(0xFF132638) // Deep translucent blue container
-val BurntOrangeSoft = Color(0xFF1E3A52)      // Soft blue border
+val BurntOrange = Color(0xFF5E6AD2)          // Linear Indigo primary CTA fill
+val BurntOrangeBright = Color(0xFF7170FF)    // Luminous violet-indigo accent (icons, progress, active)
+val BurntOrangeDeep = Color(0xFF4D58B8)      // Pressed indigo state
+val BurntOrangeContainer = Color(0xFF1B1F3A) // Deep tinted indigo container
+val BurntOrangeSoft = Color(0xFF39407A)      // Subtle indigo border
 
-// Clean cinema secondary accents
-val SageOlive = Color(0xFF34D399)            // Emerald status / OK accent
-val SageContainer = Color(0xFF122922)
-val OchreGold = Color(0xFFFBBF24)            // Warm gold badge highlight
-val OchreContainer = Color(0xFF2B2212)
-val SlateInk = Color(0xFF60A5FA)             // Soft cobalt for playlists/EQ icons
-val SlateContainer = Color(0xFF162238)
-val TerracottaRose = Color(0xFFFF6B6B)       // Subtle coral-red for destructive actions
-val TerracottaContainer = Color(0xFF33181A)
+// Restrained semantic & secondary accents
+val SageOlive = Color(0xFF10B981)            // Emerald ready / hardware-active indicator
+val SageContainer = Color(0xFF102820)
+val OchreGold = Color(0xFFF59E0B)            // Warm amber highlight
+val OchreContainer = Color(0xFF2A2010)
+val SlateInk = Color(0xFF828FFF)             // Soft periwinkle for playlists & EQ
+val SlateContainer = Color(0xFF191D33)
+val TerracottaRose = Color(0xFFFF6363)       // Raycast Red — destructive actions & errors only
+val TerracottaContainer = Color(0xFF2E1417)
 
-// Media Player Viewport & Frosted Floating Surfaces
-val CinemaCharcoal = Color(0xFF08080B)
-val CinemaElevated = Color(0xFF13131A)
-val FrostedEspresso = Color(0xD912121A)      // Frosted dark glass over media
-val FrostedEspressoStrong = Color(0xEB101016) // Docked translucent bar surface
-val FrostedEspressoBorder = Color(0x26FFFFFF)
-val FrostedIvory = Color(0xEB12121A)         // Docked translucent bottom bar
-val FrostedIvoryBorder = Color(0x1FFFFFFF)
-val OnPosterPrimary = Color(0xFFFFFFFF)
-val OnPosterMuted = Color(0xFFB8B8C6)
+// Media Player Viewport & Frosted Glass Surfaces
+val CinemaCharcoal = Color(0xFF050507)
+val CinemaElevated = Color(0xFF101115)
+val FrostedEspresso = Color(0xDB111217)      // Frosted obsidian glass over media
+val FrostedEspressoStrong = Color(0xF00E0F12) // Docked translucent bar surface
+val FrostedEspressoBorder = Color(0x1EFFFFFF) // Subtle 12% white hairline
+val FrostedIvory = Color(0xF00F1012)
+val FrostedIvoryBorder = Color(0x14FFFFFF)   // Moonlight wireframe border (8% white)
+val OnPosterPrimary = Color(0xFFF7F8F8)
+val OnPosterMuted = Color(0xFFB4B9C4)
 
-// Curated moody cinema poster fallback gradients
-val PosterPaletteA = Pair(Color(0xFF1E293B), Color(0xFF0F172A))
-val PosterPaletteB = Pair(Color(0xFF1E2235), Color(0xFF0F111C))
-val PosterPaletteC = Pair(Color(0xFF252038), Color(0xFF120F1D))
-val PosterPaletteD = Pair(Color(0xFF1B2B30), Color(0xFF0D1518))
-val PosterPaletteE = Pair(Color(0xFF222530), Color(0xFF101218))
-val PosterPaletteF = Pair(Color(0xFF27242E), Color(0xFF111016))
+// Curated cinema poster fallback gradients (obsidian / slate / indigo)
+val PosterPaletteA = Pair(Color(0xFF1B1E2B), Color(0xFF0C0D12))
+val PosterPaletteB = Pair(Color(0xFF181C26), Color(0xFF0A0B10))
+val PosterPaletteC = Pair(Color(0xFF201D2E), Color(0xFF0D0C14))
+val PosterPaletteD = Pair(Color(0xFF182226), Color(0xFF0B0E11))
+val PosterPaletteE = Pair(Color(0xFF1D2028), Color(0xFF0B0C10))
+val PosterPaletteF = Pair(Color(0xFF211F29), Color(0xFF0C0B10))

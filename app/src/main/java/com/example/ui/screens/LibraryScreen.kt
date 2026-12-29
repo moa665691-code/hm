@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
@@ -74,13 +72,14 @@ import com.example.ui.components.EditorialEmptyState
 import com.example.ui.components.VideoListRow
 import com.example.ui.components.VideoThumbnailCard
 import com.example.ui.theme.BurntOrange
+import com.example.ui.theme.BurntOrangeBright
 import com.example.ui.theme.BurntOrangeContainer
-import com.example.ui.theme.CinemaCharcoal
 import com.example.ui.theme.CreamSurface
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
 import com.example.ui.theme.FrostedEspressoStrong
 import com.example.ui.theme.IvoryCanvas
+import com.example.ui.theme.OnPosterPrimary
 import com.example.ui.theme.PaperElevated
 import com.example.ui.theme.WarmSand
 import kotlin.math.roundToInt
@@ -110,7 +109,7 @@ fun LibraryScreen(
 ) {
     var sortMenuExpanded by remember { mutableStateOf(false) }
 
-    // Smooth collapsible search + filter subheader + top header on scroll
+    // Collapsible header + search + filters (hides smoothly on downward scroll, returns on upward scroll)
     var headerHeightPx by remember { mutableFloatStateOf(0f) }
     var headerOffsetPx by remember { mutableFloatStateOf(0f) }
 
@@ -139,7 +138,6 @@ fun LibraryScreen(
             .background(IvoryCanvas)
             .nestedScroll(nestedScrollConnection),
     ) {
-        // Collapsible Header + Search + Filter Bar (slides smoothly out on scroll down, back on scroll up)
         Surface(
             color = FrostedEspressoStrong,
             modifier = Modifier
@@ -172,11 +170,11 @@ fun LibraryScreen(
                             text = "Library",
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 color = EspressoInk,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                             ),
                         )
                         Text(
-                            text = "${videos.size} video${if (videos.size == 1) "" else "s"} • ${sort.label}",
+                            text = "${videos.size} video${if (videos.size == 1) "" else "s"} · ${sort.label}",
                             style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
                         )
                     }
@@ -188,7 +186,7 @@ fun LibraryScreen(
                         ) {
                             if (isScanning) {
                                 CircularProgressIndicator(
-                                    color = BurntOrange,
+                                    color = BurntOrangeBright,
                                     strokeWidth = 2.dp,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -225,8 +223,8 @@ fun LibraryScreen(
                                         text = {
                                             Text(
                                                 text = option.label,
-                                                color = if (sort == option) BurntOrange else EspressoInk,
-                                                fontWeight = if (sort == option) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (sort == option) BurntOrangeBright else EspressoInk,
+                                                fontWeight = if (sort == option) FontWeight.SemiBold else FontWeight.Normal,
                                             )
                                         },
                                         onClick = {
@@ -247,8 +245,8 @@ fun LibraryScreen(
                         Box(
                             modifier = Modifier
                                 .padding(start = 2.dp, end = 4.dp)
-                                .size(36.dp)
-                                .clip(CircleShape)
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(BurntOrange)
                                 .clickable(onClick = onImportClick)
                                 .testTag("library_import_button"),
@@ -256,7 +254,7 @@ fun LibraryScreen(
                         ) {
                             if (isImporting) {
                                 CircularProgressIndicator(
-                                    color = CinemaCharcoal,
+                                    color = OnPosterPrimary,
                                     strokeWidth = 2.dp,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -264,8 +262,8 @@ fun LibraryScreen(
                                 Icon(
                                     imageVector = Icons.Rounded.Add,
                                     contentDescription = "Import local videos",
-                                    tint = CinemaCharcoal,
-                                    modifier = Modifier.size(20.dp),
+                                    tint = OnPosterPrimary,
+                                    modifier = Modifier.size(19.dp),
                                 )
                             }
                         }
@@ -276,7 +274,7 @@ fun LibraryScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchChange,
-                    placeholder = { Text("Search title, MKV, HEVC, folder...", color = EspressoMuted) },
+                    placeholder = { Text("Search title, format, codec, folder...", color = EspressoMuted) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = EspressoMuted) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -286,13 +284,13 @@ fun LibraryScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = PaperElevated,
                         unfocusedContainerColor = CreamSurface,
-                        focusedBorderColor = BurntOrange,
+                        focusedBorderColor = BurntOrangeBright,
                         unfocusedBorderColor = WarmSand,
-                        cursorColor = BurntOrange,
+                        cursorColor = BurntOrangeBright,
                         focusedTextColor = EspressoInk,
                         unfocusedTextColor = EspressoInk,
                     ),
@@ -314,23 +312,23 @@ fun LibraryScreen(
                     ) { f ->
                         val selected = filter == f
                         Surface(
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(8.dp),
                             color = if (selected) BurntOrangeContainer else PaperElevated,
-                            border = BorderStroke(1.dp, if (selected) BurntOrange else WarmSand),
+                            border = BorderStroke(0.75.dp, if (selected) BurntOrangeBright else WarmSand),
                             modifier = Modifier
-                                .height(36.dp)
-                                .clip(RoundedCornerShape(50))
+                                .height(34.dp)
+                                .clip(RoundedCornerShape(8.dp))
                                 .clickable { onFilterChange(f) }
                                 .testTag("filter_chip_${f.name.lowercase()}"),
                         ) {
                             Box(
                                 contentAlignment = Alignment.Center,
-                                modifier = Modifier.padding(horizontal = 14.dp),
+                                modifier = Modifier.padding(horizontal = 13.dp),
                             ) {
                                 Text(
                                     text = f.label,
                                     style = MaterialTheme.typography.labelLarge.copy(
-                                        color = if (selected) BurntOrange else EspressoInk,
+                                        color = if (selected) EspressoInk else EspressoMuted,
                                     ),
                                 )
                             }
@@ -348,15 +346,15 @@ fun LibraryScreen(
             ) {
                 EditorialEmptyState(
                     icon = Icons.Rounded.VideoLibrary,
-                    title = if (searchQuery.isNotBlank() || filter != LibraryFilter.ALL) "No matching videos" else "No videos imported yet",
+                    title = if (searchQuery.isNotBlank() || filter != LibraryFilter.ALL) "No matching videos" else "No videos yet",
                     description = if (searchQuery.isNotBlank() || filter != LibraryFilter.ALL) {
-                        "Try clearing your search query or switching to the All filter."
+                        "Clear your search or switch back to the All filter."
                     } else {
-                        "Scan your device video folders automatically, import files, or open a stream URL. Supports MKV, MP4, MOV, WebM, and AVI."
+                        "Scan device folders, import files, or open a stream URL. Supports MKV, MP4, MOV, WebM, and AVI."
                     },
-                    primaryActionLabel = "Scan Folders",
+                    primaryActionLabel = "Scan folders",
                     onPrimaryAction = onScanClick,
-                    secondaryActionLabel = "Import Files",
+                    secondaryActionLabel = "Import files",
                     onSecondaryAction = onImportClick,
                 )
             }
