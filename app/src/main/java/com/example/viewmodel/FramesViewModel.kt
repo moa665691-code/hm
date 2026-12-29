@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.ChapterEntity
@@ -42,11 +43,13 @@ import kotlinx.coroutines.launch
 
 enum class AppTab { HOME, LIBRARY, PLAYLISTS, SETTINGS }
 
+@Immutable
 data class PlaylistWithVideos(
     val playlist: PlaylistEntity,
     val videos: List<VideoEntity>,
 )
 
+@Immutable
 data class PlayerSessionUiState(
     val activeVideo: VideoEntity? = null,
     val queue: List<VideoEntity> = emptyList(),

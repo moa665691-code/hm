@@ -1,8 +1,10 @@
 package com.example.data.local
 
+import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+@Immutable
 @Entity(tableName = "videos")
 data class VideoEntity(
     @PrimaryKey val uriString: String,
@@ -41,6 +43,7 @@ data class VideoEntity(
         get() = lastPositionMs > 3000L && !isWatched
 }
 
+@Immutable
 @Entity(tableName = "playlists")
 data class PlaylistEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
@@ -60,6 +63,7 @@ data class PlaylistItemEntity(
     val position: Int,
 )
 
+@Immutable
 @Entity(tableName = "chapters")
 data class ChapterEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
@@ -68,6 +72,7 @@ data class ChapterEntity(
     val timestampMs: Long,
 )
 
+@Immutable
 @Entity(tableName = "eq_presets")
 data class EqPresetEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,

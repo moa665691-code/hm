@@ -1,5 +1,6 @@
 package com.example.data.model
 
+import androidx.compose.runtime.Immutable
 import androidx.media3.common.Player
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -57,12 +58,14 @@ enum class SubtitleEdgeStyle(val label: String) {
     OUTLINE("Outline"),
 }
 
+@Immutable
 data class SubtitleCue(
     val startMs: Long,
     val endMs: Long,
     val text: String,
 )
 
+@Immutable
 data class AudioTrackOption(
     val groupIndex: Int,
     val trackIndex: Int,
@@ -75,6 +78,7 @@ data class AudioTrackOption(
     val isSupported: Boolean,
 )
 
+@Immutable
 data class SubtitleTrackOption(
     val groupIndex: Int,
     val trackIndex: Int,
@@ -86,6 +90,7 @@ data class SubtitleTrackOption(
     val isExternal: Boolean = false,
 )
 
+@Immutable
 data class PlayerErrorInfo(
     val title: String,
     val message: String,
@@ -94,6 +99,7 @@ data class PlayerErrorInfo(
     val canRetryWithFfmpeg: Boolean,
 )
 
+@Immutable
 data class EqualizerState(
     val activePresetId: Long = 1L,
     val activePresetName: String = "Flat",
@@ -109,6 +115,7 @@ data class EqualizerState(
     }
 }
 
+@Immutable
 data class SubtitleStylePrefs(
     val fontSizeSp: Float = 20f,
     val colorArgb: Long = 0xFFFFFFFF,
@@ -117,6 +124,7 @@ data class SubtitleStylePrefs(
     val edgeStyle: SubtitleEdgeStyle = SubtitleEdgeStyle.SHADOW,
 )
 
+@Immutable
 data class AppPreferences(
     val decoderMode: DecoderMode = DecoderMode.AUTO,
     val autoPlayNext: Boolean = true,

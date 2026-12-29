@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -28,11 +30,13 @@ import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -40,6 +44,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,16 +67,19 @@ import com.example.data.model.SubtitleStylePrefs
 import com.example.data.model.VideoFormatUtils
 import com.example.ui.theme.BurntOrange
 import com.example.ui.theme.BurntOrangeContainer
+import com.example.ui.theme.BurntOrangeSoft
 import com.example.ui.theme.CinemaCharcoal
 import com.example.ui.theme.CreamSurface
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
+import com.example.ui.theme.FrostedEspressoStrong
 import com.example.ui.theme.IvoryCanvas
 import com.example.ui.theme.PaperElevated
 import com.example.ui.theme.PlayfairDisplayFamily
 import com.example.ui.theme.TerracottaRose
 import com.example.ui.theme.WarmSand
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     preferences: AppPreferences,
@@ -84,35 +94,49 @@ fun SettingsScreen(
     onOpenEqualizer: () -> Unit,
     onClearHistory: () -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     var showClearConfirm by remember { mutableStateOf(false) }
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
-    LazyColumn(
+    Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(IvoryCanvas),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 128.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            Column(
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .padding(top = 14.dp, bottom = 4.dp),
-            ) {
-                Text(
-                    text = "Studio Settings",
-                    style = MaterialTheme.typography.displaySmall.copy(
-                        fontFamily = PlayfairDisplayFamily,
-                        color = EspressoInk,
-                    ),
-                )
-                Text(
-                    text = "$totalVideos videos indexed • ${VideoFormatUtils.formatFileSize(totalBytes)}",
-                    style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
-                )
-            }
-        }
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = IvoryCanvas,
+        topBar = {
+            TopAppBar(
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = IvoryCanvas,
+                    scrolledContainerColor = FrostedEspressoStrong,
+                ),
+                title = {
+                    Column {
+                        Text(
+                            text = "Studio Settings",
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                color = EspressoInk,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                        )
+                        Text(
+                            text = "$totalVideos videos indexed • ${VideoFormatUtils.formatFileSize(totalBytes)}",
+                            style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
+                        )
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding()),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
 
         // Decoder Engine Card (Media3 + FFmpeg)
         item {
@@ -177,10 +201,11 @@ fun SettingsScreen(
                         val selected = preferences.defaultSkipSeconds == sec
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = if (selected) EspressoInk else CreamSurface,
+                            color = if (selected) BurntOrangeContainer else CreamSurface,
+                            border = BorderStroke(1.dp, if (selected) BurntOrange else WarmSand),
                             modifier = Modifier
-                                .height(48.dp)
-                                .padding(vertical = 4.dp)
+                                .height(40.dp)
+                                .clip(RoundedCornerShape(50))
                                 .clickable { onSkipSecondsChange(sec) },
                         ) {
                             Box(
@@ -190,7 +215,7 @@ fun SettingsScreen(
                                 Text(
                                     text = "${sec}s",
                                     style = MaterialTheme.typography.labelLarge.copy(
-                                        color = if (selected) PaperElevated else EspressoInk,
+                                        color = if (selected) BurntOrange else EspressoInk,
                                     ),
                                 )
                             }
@@ -279,8 +304,9 @@ fun SettingsScreen(
         // Audio Equalizer launcher
         item {
             Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = EspressoInk,
+                shape = RoundedCornerShape(22.dp),
+                color = BurntOrangeContainer,
+                border = BorderStroke(1.dp, BurntOrangeSoft),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onOpenEqualizer)
@@ -305,8 +331,8 @@ fun SettingsScreen(
                             Icon(Icons.Rounded.Equalizer, contentDescription = null, tint = CinemaCharcoal)
                         }
                         Column {
-                            Text("7-Band Audio Equalizer", style = MaterialTheme.typography.titleMedium.copy(color = PaperElevated))
-                            Text("Bass boost & custom cinema presets", style = MaterialTheme.typography.bodySmall.copy(color = PaperElevated.copy(alpha = 0.72f)))
+                            Text("7-Band Audio Equalizer", style = MaterialTheme.typography.titleMedium.copy(color = EspressoInk))
+                            Text("Bass boost & custom cinema presets", style = MaterialTheme.typography.bodySmall.copy(color = EspressoMuted))
                         }
                     }
                     Text("Open", style = MaterialTheme.typography.labelLarge.copy(color = BurntOrange))
@@ -331,7 +357,7 @@ fun SettingsScreen(
         // Clear History
         item {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = PaperElevated,
                 border = BorderStroke(1.dp, WarmSand),
                 modifier = Modifier
@@ -351,6 +377,7 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
         }
     }
 

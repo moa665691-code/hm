@@ -22,11 +22,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -58,8 +61,10 @@ import com.example.ui.screens.PlaylistsScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.VideoDetailScreen
 import com.example.ui.screens.VideoPlayerScreen
+import com.example.ui.theme.BurntOrangeSoft
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.FramesTheme
+import com.example.ui.theme.FrostedEspressoStrong
 import com.example.ui.theme.IvoryCanvas
 import com.example.ui.theme.PaperElevated
 import com.example.viewmodel.AppTab
@@ -270,6 +275,12 @@ private fun FramesApp(
         }
     }
 
+    val homeListState = rememberLazyListState()
+    val libraryGridState = rememberLazyGridState()
+    val libraryListState = rememberLazyListState()
+    val playlistsListState = rememberLazyListState()
+    val settingsListState = rememberLazyListState()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -296,6 +307,7 @@ private fun FramesApp(
                         viewModel.openPlaylist(id)
                     },
                     onViewAllLibrary = { viewModel.selectTab(AppTab.LIBRARY) },
+                    listState = homeListState,
                 )
 
                 AppTab.LIBRARY -> LibraryScreen(
@@ -316,6 +328,8 @@ private fun FramesApp(
                     onPlayVideo = { viewModel.playVideo(it, queue = filteredLibrary) },
                     onOpenDetail = { viewModel.openVideoDetail(it.uriString) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
+                    gridState = libraryGridState,
+                    listState = libraryListState,
                 )
 
                 AppTab.PLAYLISTS -> PlaylistsScreen(
@@ -334,6 +348,7 @@ private fun FramesApp(
                     onPlayPlaylist = viewModel::playPlaylist,
                     onPlayVideoInPlaylist = { v, list -> viewModel.playVideo(v, queue = list, startAtMs = 0L) },
                     onCycleRepeat = viewModel::cycleRepeatMode,
+                    listState = playlistsListState,
                 )
 
                 AppTab.SETTINGS -> SettingsScreen(
@@ -348,6 +363,7 @@ private fun FramesApp(
                     onSubtitleStyleChange = viewModel::updateSubtitleStyle,
                     onOpenEqualizer = { showGlobalEqSheet = true },
                     onClearHistory = viewModel::clearPlaybackHistory,
+                    listState = settingsListState,
                 )
             }
         }
@@ -459,12 +475,13 @@ private fun FramesApp(
         ) {
             Surface(
                 shape = RoundedCornerShape(50),
-                color = EspressoInk,
+                color = FrostedEspressoStrong,
+                border = BorderStroke(0.75.dp, BurntOrangeSoft),
                 shadowElevation = 10.dp,
             ) {
                 Text(
                     text = toastMessage.orEmpty(),
-                    style = MaterialTheme.typography.labelLarge.copy(color = PaperElevated),
+                    style = MaterialTheme.typography.labelLarge.copy(color = EspressoInk),
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                 )
             }

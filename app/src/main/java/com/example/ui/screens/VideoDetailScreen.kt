@@ -70,6 +70,7 @@ import com.example.data.model.VideoFormatUtils
 import com.example.ui.components.VideoPosterArt
 import com.example.ui.theme.BurntOrange
 import com.example.ui.theme.BurntOrangeContainer
+import com.example.ui.theme.CinemaCharcoal
 import com.example.ui.theme.CreamSurface
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
@@ -122,7 +123,7 @@ fun VideoDetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(EspressoInk),
+                    .background(CinemaCharcoal),
             ) {
                 Box(
                     modifier = Modifier
@@ -131,7 +132,7 @@ fun VideoDetailScreen(
                         .aspectRatio(16f / 9f)
                         .clickable { onPlay(null) },
                 ) {
-                    VideoPosterArt(video = video, modifier = Modifier.fillMaxSize())
+                    VideoPosterArt(video = video, isHero = true, modifier = Modifier.fillMaxSize())
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -139,7 +140,7 @@ fun VideoDetailScreen(
                                 Brush.verticalGradient(
                                     0f to Color.Black.copy(alpha = 0.45f),
                                     0.4f to Color.Transparent,
-                                    1f to Color.Black.copy(alpha = 0.55f),
+                                    1f to IvoryCanvas.copy(alpha = 0.92f),
                                 )
                             )
                     )
@@ -534,7 +535,10 @@ fun VideoDetailScreen(
                         onUpdateMeta(title, collection)
                         showEditDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BurntOrange),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BurntOrange,
+                        contentColor = CinemaCharcoal,
+                    ),
                     shape = RoundedCornerShape(50),
                 ) { Text("Save") }
             },
@@ -568,7 +572,10 @@ fun VideoDetailScreen(
                         onUpdateNotes(notes)
                         showNotesDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BurntOrange),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BurntOrange,
+                        contentColor = CinemaCharcoal,
+                    ),
                     shape = RoundedCornerShape(50),
                 ) { Text("Save") }
             },
@@ -612,7 +619,10 @@ fun VideoDetailScreen(
                         onAddChapter(chapterTitle.ifBlank { "Chapter" }, ms)
                         showAddChapterDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BurntOrange),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BurntOrange,
+                        contentColor = CinemaCharcoal,
+                    ),
                     shape = RoundedCornerShape(50),
                 ) { Text("Add") }
             },

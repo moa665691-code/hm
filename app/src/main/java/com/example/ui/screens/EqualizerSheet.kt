@@ -436,7 +436,10 @@ fun EqualizerBottomSheet(
                         showSaveDialog = false
                     },
                     enabled = name.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(containerColor = BurntOrange),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BurntOrange,
+                        contentColor = com.example.ui.theme.CinemaCharcoal,
+                    ),
                     shape = RoundedCornerShape(50),
                 ) { Text("Save") }
             },

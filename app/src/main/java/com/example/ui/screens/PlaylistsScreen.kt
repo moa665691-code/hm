@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,15 +38,19 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,9 +73,11 @@ import com.example.data.model.VideoFormatUtils
 import com.example.ui.components.EditorialEmptyState
 import com.example.ui.components.VideoPosterArt
 import com.example.ui.theme.BurntOrange
+import com.example.ui.theme.CinemaCharcoal
 import com.example.ui.theme.CreamSurface
 import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
+import com.example.ui.theme.FrostedEspressoStrong
 import com.example.ui.theme.IvoryCanvas
 import com.example.ui.theme.OchreContainer
 import com.example.ui.theme.PaperElevated
@@ -87,6 +96,7 @@ private val PLAYLIST_ACCENTS = listOf(
     SlateContainer,
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistsScreen(
     playlists: List<PlaylistWithVideos>,
@@ -105,6 +115,7 @@ fun PlaylistsScreen(
     onPlayVideoInPlaylist: (VideoEntity, List<VideoEntity>) -> Unit,
     onCycleRepeat: () -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val active = playlists.firstOrNull { it.playlist.id == selectedPlaylistId }
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -129,55 +140,63 @@ fun PlaylistsScreen(
         return
     }
 
-    Column(
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(IvoryCanvas),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column {
-                Text(
-                    text = "Playlists",
-                    style = MaterialTheme.typography.displaySmall.copy(
-                        fontFamily = PlayfairDisplayFamily,
-                        color = EspressoInk,
-                    ),
-                )
-                Text(
-                    text = "${playlists.size} curated reel${if (playlists.size == 1) "" else "s"}",
-                    style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
-                )
-            }
-            Surface(
-                shape = CircleShape,
-                color = EspressoInk,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clickable { showCreateDialog = true }
-                    .testTag("create_playlist_button"),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Create playlist",
-                        tint = PaperElevated,
-                    )
-                }
-            }
-        }
-
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = IvoryCanvas,
+        topBar = {
+            TopAppBar(
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = IvoryCanvas,
+                    scrolledContainerColor = FrostedEspressoStrong,
+                ),
+                title = {
+                    Column {
+                        Text(
+                            text = "Playlists",
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                color = EspressoInk,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                        )
+                        Text(
+                            text = "${playlists.size} curated reel${if (playlists.size == 1) "" else "s"}",
+                            style = MaterialTheme.typography.labelSmall.copy(color = EspressoMuted),
+                        )
+                    }
+                },
+                actions = {
+                    Box(
+                        modifier = Modifier
+                            .padding(end = 12.dp)
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(BurntOrange)
+                            .clickable { showCreateDialog = true }
+                            .testTag("create_playlist_button"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = "Create playlist",
+                            tint = CinemaCharcoal,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
         if (playlists.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
             ) {
                 EditorialEmptyState(
                     icon = Icons.Rounded.CollectionsBookmark,
@@ -189,18 +208,26 @@ fun PlaylistsScreen(
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 128.dp),
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = innerPadding.calculateTopPadding()),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                itemsIndexed(playlists, key = { _, p -> p.playlist.id }) { _, pwv ->
+                itemsIndexed(
+                    items = playlists,
+                    key = { _, p -> p.playlist.id },
+                    contentType = { _, _ -> "playlist_card" },
+                ) { _, pwv ->
                     val accent = PLAYLIST_ACCENTS[pwv.playlist.accentIndex % PLAYLIST_ACCENTS.size]
-                    val iconTint = if (accent == BurntOrange) com.example.ui.theme.CinemaCharcoal else EspressoInk
+                    val iconTint = if (accent == BurntOrange) CinemaCharcoal else EspressoInk
                     val totalMs = pwv.videos.sumOf { it.durationMs }
 
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(18.dp),
                         color = PaperElevated,
-                        border = BorderStroke(1.dp, WarmSand),
+                        border = BorderStroke(0.75.dp, WarmSand),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onSelectPlaylist(pwv.playlist.id) }
@@ -214,7 +241,7 @@ fun PlaylistsScreen(
                             Box(
                                 modifier = Modifier
                                     .size(64.dp)
-                                    .clip(RoundedCornerShape(18.dp))
+                                    .clip(RoundedCornerShape(14.dp))
                                     .background(accent),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -262,13 +289,13 @@ fun PlaylistsScreen(
                                     modifier = Modifier
                                         .size(38.dp)
                                         .clip(CircleShape)
-                                        .background(if (pwv.videos.isNotEmpty()) EspressoInk else CreamSurface),
+                                        .background(if (pwv.videos.isNotEmpty()) BurntOrange else CreamSurface),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
                                         Icons.Rounded.PlayArrow,
                                         contentDescription = "Play playlist",
-                                        tint = if (pwv.videos.isNotEmpty()) PaperElevated else EspressoMuted,
+                                        tint = if (pwv.videos.isNotEmpty()) CinemaCharcoal else EspressoMuted,
                                     )
                                 }
                             }
@@ -361,7 +388,10 @@ private fun PlaylistDetailContent(
                 onClick = onPlayAll,
                 enabled = playlistWithVideos.videos.isNotEmpty(),
                 shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = BurntOrange),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = BurntOrange,
+                    contentColor = CinemaCharcoal,
+                ),
                 modifier = Modifier.height(48.dp),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -390,12 +420,12 @@ private fun PlaylistDetailContent(
             IconButton(onClick = { showAddVideosDialog = true }) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(36.dp)
                         .clip(CircleShape)
-                        .background(EspressoInk),
+                        .background(BurntOrange),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Add videos", tint = PaperElevated)
+                    Icon(Icons.Rounded.Add, contentDescription = "Add videos", tint = CinemaCharcoal)
                 }
             }
         }
@@ -609,8 +639,11 @@ private fun PlaylistEditorDialog(
             Button(
                 onClick = { onSave(name, desc, accent) },
                 enabled = name.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = BurntOrange,
+                    contentColor = CinemaCharcoal,
+                ),
                 shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = BurntOrange),
             ) { Text("Save") }
         },
         dismissButton = {

@@ -716,7 +716,10 @@ fun VideoPlayerScreen(
                                 Button(
                                     onClick = onRetryWithFfmpeg,
                                     shape = RoundedCornerShape(50),
-                                    colors = ButtonDefaults.buttonColors(containerColor = BurntOrange),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = BurntOrange,
+                                        contentColor = CinemaCharcoal,
+                                    ),
                                     modifier = Modifier.fillMaxWidth().height(48.dp),
                                 ) { Text("Retry with FFmpeg Engine") }
                             }
@@ -1143,7 +1146,10 @@ fun VideoPlayerScreen(
                         onAddChapterAtCurrent(label.ifBlank { "Bookmark ${VideoFormatUtils.formatDuration(engine.positionMs)}" })
                         showBookmarkDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BurntOrange),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BurntOrange,
+                        contentColor = CinemaCharcoal,
+                    ),
                     shape = RoundedCornerShape(50),
                 ) { Text("Save") }
             },

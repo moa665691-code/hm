@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.data.local.VideoEntity
 import com.example.data.model.VideoFormatUtils
 import com.example.ui.theme.BurntOrange
@@ -89,7 +91,7 @@ import com.example.ui.theme.EspressoInk
 import com.example.ui.theme.EspressoMuted
 import com.example.ui.theme.FrostedEspresso
 import com.example.ui.theme.FrostedEspressoBorder
-import com.example.ui.theme.FrostedIvory
+import com.example.ui.theme.FrostedEspressoStrong
 import com.example.ui.theme.FrostedIvoryBorder
 import com.example.ui.theme.OnPosterMuted
 import com.example.ui.theme.OnPosterPrimary
@@ -164,40 +166,40 @@ fun VideoPosterArt(
     video: VideoEntity,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    isHero: Boolean = false,
 ) {
     val palette = remember(video.uriString) {
         POSTER_PALETTES[abs(video.uriString.hashCode()) % POSTER_PALETTES.size]
     }
-    val hasValidThumb = remember(video.thumbnailPath) {
-        !video.thumbnailPath.isNullOrBlank() && File(video.thumbnailPath).exists()
-    }
+    val thumbPath = video.thumbnailPath
+    var showFallback by remember(thumbPath) { mutableStateOf(thumbPath.isNullOrBlank()) }
 
-    Box(modifier = modifier.background(palette.second)) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(palette.first, palette.second),
-                    start = Offset(0f, 0f),
-                    end = Offset(size.width, size.height),
-                )
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(BurntOrange.copy(alpha = 0.28f), Color.Transparent),
-                    center = Offset(size.width * 0.78f, size.height * 0.22f),
-                    radius = size.maxDimension * 0.7f,
-                )
+    Box(
+        modifier = modifier.background(
+            Brush.linearGradient(colors = listOf(palette.first, palette.second)),
+        ),
+    ) {
+        if (!thumbPath.isNullOrBlank()) {
+            val context = LocalContext.current
+            val request = remember(thumbPath, isHero) {
+                ImageRequest.Builder(context)
+                    .data(File(thumbPath))
+                    .size(if (isHero) 960 else 480, if (isHero) 540 else 270)
+                    .crossfade(160)
+                    .allowHardware(true)
+                    .build()
+            }
+            AsyncImage(
+                model = request,
+                contentDescription = video.title,
+                contentScale = contentScale,
+                onError = { showFallback = true },
+                onSuccess = { showFallback = false },
+                modifier = Modifier.fillMaxSize(),
             )
         }
 
-        if (hasValidThumb) {
-            AsyncImage(
-                model = File(video.thumbnailPath!!),
-                contentDescription = video.title,
-                contentScale = contentScale,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
+        if (showFallback) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -228,7 +230,7 @@ fun VideoPosterArt(
 }
 
 /**
- * Clean iOS-style floating frosted glass tab bar.
+ * Clean docked translucent bottom navigation bar (Apple TV / Infuse Dark style).
  */
 @Composable
 fun FloatingBottomNavBar(
@@ -236,88 +238,84 @@ fun FloatingBottomNavBar(
     onSelectTab: (AppTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val items = listOf(
-        Triple(AppTab.HOME, "Home", Pair(Icons.Rounded.Home, Icons.Outlined.Home)),
-        Triple(AppTab.LIBRARY, "Library", Pair(Icons.Rounded.VideoLibrary, Icons.Outlined.VideoLibrary)),
-        Triple(AppTab.PLAYLISTS, "Playlists", Pair(Icons.Rounded.CollectionsBookmark, Icons.Outlined.CollectionsBookmark)),
-        Triple(AppTab.SETTINGS, "Settings", Pair(Icons.Rounded.Settings, Icons.Outlined.Settings)),
-    )
+    val items = remember {
+        listOf(
+            Triple(AppTab.HOME, "Home", Pair(Icons.Rounded.Home, Icons.Outlined.Home)),
+            Triple(AppTab.LIBRARY, "Library", Pair(Icons.Rounded.VideoLibrary, Icons.Outlined.VideoLibrary)),
+            Triple(AppTab.PLAYLISTS, "Playlists", Pair(Icons.Rounded.CollectionsBookmark, Icons.Outlined.CollectionsBookmark)),
+            Triple(AppTab.SETTINGS, "Settings", Pair(Icons.Rounded.Settings, Icons.Outlined.Settings)),
+        )
+    }
 
-    Box(
+    Surface(
+        color = FrostedEspressoStrong,
         modifier = modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
+            .testTag("floating_bottom_nav"),
     ) {
-        Surface(
-            shape = RoundedCornerShape(34.dp),
-            color = FrostedIvory,
-            border = BorderStroke(0.75.dp, FrostedIvoryBorder),
-            shadowElevation = 14.dp,
-            modifier = Modifier
-                .shadow(
-                    elevation = 16.dp,
-                    shape = RoundedCornerShape(34.dp),
-                    ambientColor = EspressoInk.copy(alpha = 0.12f),
-                    spotColor = EspressoInk.copy(alpha = 0.12f),
-                )
-                .testTag("floating_bottom_nav"),
-        ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(0.75.dp)
+                    .background(FrostedIvoryBorder),
+            )
             Row(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items.forEach { (tab, label, icons) ->
                     val isSelected = selectedTab == tab
-                    val bgColor by animateColorAsState(
-                        targetValue = if (isSelected) BurntOrange else Color.Transparent,
-                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "navBg",
+                    val pillColor by animateColorAsState(
+                        targetValue = if (isSelected) BurntOrangeContainer else Color.Transparent,
+                        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                        label = "navPillBg",
                     )
-                    val iconTint by animateColorAsState(
-                        targetValue = if (isSelected) CinemaCharcoal else OnPosterMuted,
-                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "navIcon",
-                    )
-                    val horizontalPad by animateDpAsState(
-                        targetValue = if (isSelected) 16.dp else 14.dp,
-                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "navPad",
+                    val contentTint by animateColorAsState(
+                        targetValue = if (isSelected) BurntOrange else EspressoMuted,
+                        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                        label = "navContentTint",
                     )
 
-                    Box(
+                    Column(
                         modifier = Modifier
-                            .height(48.dp)
-                            .clip(RoundedCornerShape(26.dp))
-                            .background(bgColor)
+                            .weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
                             .clickable { onSelectTab(tab) }
-                            .padding(horizontal = horizontalPad)
+                            .padding(vertical = 4.dp)
                             .testTag("nav_tab_${tab.name.lowercase()}"),
-                        contentAlignment = Alignment.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        Box(
+                            modifier = Modifier
+                                .width(52.dp)
+                                .height(30.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(pillColor),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = if (isSelected) icons.first else icons.second,
                                 contentDescription = label,
-                                tint = iconTint,
+                                tint = contentTint,
                                 modifier = Modifier.size(21.dp),
                             )
-                            if (isSelected) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        color = CinemaCharcoal,
-                                        fontSize = 12.5.sp,
-                                    ),
-                                    maxLines = 1,
-                                )
-                            }
                         }
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = contentTint,
+                                fontSize = 10.5.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                letterSpacing = 0.1.sp,
+                            ),
+                            maxLines = 1,
+                        )
                     }
                 }
             }
@@ -326,7 +324,7 @@ fun FloatingBottomNavBar(
 }
 
 /**
- * Clean 16:9 widescreen video hero card (Apple TV / Infuse / IINA style).
+ * Clean 16:9 widescreen video hero card (Apple TV / Infuse style).
  */
 @Composable
 fun FeaturedVideoCard(
@@ -339,7 +337,6 @@ fun FeaturedVideoCard(
         shape = RoundedCornerShape(20.dp),
         color = PaperElevated,
         border = BorderStroke(0.75.dp, WarmSand),
-        shadowElevation = 6.dp,
         modifier = modifier
             .fillMaxWidth()
             .clickable { onDetailClick() }
@@ -352,7 +349,7 @@ fun FeaturedVideoCard(
                     .aspectRatio(16f / 9f)
                     .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
             ) {
-                VideoPosterArt(video = video, modifier = Modifier.fillMaxSize())
+                VideoPosterArt(video = video, isHero = true, modifier = Modifier.fillMaxSize())
 
                 Box(
                     modifier = Modifier
@@ -360,8 +357,8 @@ fun FeaturedVideoCard(
                         .background(
                             Brush.verticalGradient(
                                 0f to Color.Transparent,
-                                0.55f to Color.Transparent,
-                                1f to EspressoInk.copy(alpha = 0.72f),
+                                0.52f to Color.Transparent,
+                                1f to Color.Black.copy(alpha = 0.78f),
                             )
                         )
                 )
@@ -545,8 +542,8 @@ fun VideoThumbnailCard(
                         .background(
                             Brush.verticalGradient(
                                 0f to Color.Transparent,
-                                0.6f to Color.Transparent,
-                                1f to EspressoInk.copy(alpha = 0.65f),
+                                0.55f to Color.Transparent,
+                                1f to Color.Black.copy(alpha = 0.72f),
                             )
                         )
                 )
@@ -839,7 +836,7 @@ fun EditorialEmptyState(
                     shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BurntOrange,
-                        contentColor = PaperElevated,
+                        contentColor = CinemaCharcoal,
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
